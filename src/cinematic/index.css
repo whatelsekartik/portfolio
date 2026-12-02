@@ -21,6 +21,7 @@
   background: var(--color-ink);
   color: var(--color-paper);
   font-family: var(--font-sans);
+  user-select: text;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
