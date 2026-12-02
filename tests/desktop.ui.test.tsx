@@ -38,10 +38,13 @@ describe("desktop icons", () => {
   it("gives Education its own graduation icon and exposes animated SVG parts", () => {
     expect(APPS.education.icon).toBe("education");
     expect(APPS.contributions.icon).toBe("globe");
-    const { container } = render(<><FileIcon kind={APPS.education.icon} /><FileIcon kind="trash" /></>);
+    const { container } = render(<><FileIcon kind={APPS.education.icon} /><FileIcon kind="trash" /><FileIcon kind="folder" /><FileIcon kind="phone" /></>);
     expect(container.querySelector("svg.icon-education .icon-education-cap")).toBeTruthy();
     expect(container.querySelector("svg.icon-trash .icon-trash-lid")).toBeTruthy();
     expect(container.querySelector("svg.icon-trash .icon-trash-paper")).toBeTruthy();
+    expect(container.querySelector("svg.icon-folder .icon-folder-front")).toBeTruthy();
+    expect(container.querySelector("svg.icon-folder .icon-folder-pages")).toBeTruthy();
+    expect(container.querySelector("svg.icon-phone .icon-phone-receiver")).toBeTruthy();
   });
 });
 
@@ -220,8 +223,10 @@ describe("Campus+ analytics snapshot", () => {
     expect(section.textContent).not.toMatch(/referr?ers|reddit|instagram/i);
   });
 
-  it("includes the same historical metrics in the quick portfolio", () => {
-    render(<RecruiterPortfolio onReturnToDesktop={() => {}} />);
+  it("includes the same historical metrics in the quick portfolio without scroll choreography", () => {
+    const { container } = render(<RecruiterPortfolio onReturnToDesktop={() => {}} />);
+    expect(container.querySelector(".rv-progress")).toBeNull();
+    expect(container.querySelector(".rv-reveal")).toBeNull();
     const snapshot = screen.getByLabelText("Campus+ usage snapshot");
     expect(within(snapshot).getByText("1,522")).toBeTruthy();
     expect(within(snapshot).getByText("6,665")).toBeTruthy();

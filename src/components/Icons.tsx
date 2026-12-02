@@ -108,9 +108,17 @@ export function IconHappyMac({ className }: IconProps) {
 export function IconFolder({ className }: IconProps) {
   return (
     <Svg className={"icon-folder " + (className ?? "")}>
-      <B x={3} y={7} w={12} h={6} f="#ffe9a8" className="icon-folder-tab" />
-      <B x={3} y={10} w={26} h={17} f="#ffd966" />
-      <R x={4} y={11} w={24} h={1} f="#fff2c2" />
+      <g className="icon-folder-tab"><B x={3} y={7} w={12} h={6} f="#ffe9a8" /></g>
+      <B x={3} y={10} w={26} h={17} f="#f3bd48" />
+      <g className="icon-folder-pages">
+        <path d="M8 12H21L25 16V23H8Z" fill="#fffdf4" stroke={K} strokeWidth={1} />
+        <path d="M21 12V16H25" fill="#ddd8c9" stroke={K} strokeWidth={.8} />
+        <R x={11} y={18} w={9} h={1} f="#9b9b91" />
+      </g>
+      <g className="icon-folder-front">
+        <B x={3} y={13} w={26} h={14} f="#ffd966" />
+        <R x={4} y={14} w={24} h={1} f="#fff2c2" />
+      </g>
     </Svg>
   );
 }
@@ -248,9 +256,12 @@ export function IconTrash({ className, full }: IconProps & { full?: boolean }) {
 export function IconPhone({ className }: IconProps) {
   return (
     <Svg className={"icon-phone " + (className ?? "")}>
-      <B x={3} y={9} w={5} h={7} f="#c14f4f" />
-      <B x={24} y={9} w={5} h={7} f="#c14f4f" />
-      <B x={6} y={7} w={20} h={5} f="#c14f4f" />
+      <g className="icon-phone-receiver">
+        <B x={3} y={9} w={5} h={7} f="#c14f4f" />
+        <B x={24} y={9} w={5} h={7} f="#c14f4f" />
+        <B x={6} y={7} w={20} h={5} f="#c14f4f" />
+      </g>
+      <path className="icon-phone-signal" d="M7 5Q5 2 2 2M25 5Q27 2 30 2" fill="none" stroke="#e5a24d" strokeWidth={1.5} />
       <path d="M6 16H26L29 28H3Z" fill="#c14f4f" />
       <path d="M6.5 16.5H25.5L28.4 27.5H3.6Z" fill="none" stroke={K} strokeWidth={1} />
       <circle cx={16} cy={22} r={5} fill={W} stroke={K} strokeWidth={1} />

@@ -1,5 +1,9 @@
 /* Small characterful responses for desktop, dock, and Finder glyphs. */
 .icon-trash-paper { opacity: 0; transform: translateY(5px); transition: opacity 180ms ease, transform 240ms ease; }
+.icon-folder-front { transform-box: view-box; transform-origin: 4px 15px; transition: transform 260ms cubic-bezier(.2,.8,.2,1); }
+.icon-folder-pages { opacity: 0; transform: translateY(4px); transition: opacity 160ms ease, transform 260ms cubic-bezier(.2,.8,.2,1); }
+.icon-phone-receiver { transform-box: view-box; transform-origin: 16px 12px; transition: transform 260ms cubic-bezier(.2,.8,.2,1); }
+.icon-phone-signal { opacity: 0; transition: opacity 150ms ease; }
 @media (hover: hover) and (pointer: fine) {
   :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) svg,
   .desktop-dock-item:hover svg,
@@ -22,6 +26,12 @@
   .icon-folder-tab { transform-box: fill-box; transform-origin: left bottom; transition: transform 220ms cubic-bezier(.2,.8,.2,1); }
   :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-folder-tab,
   .desktop-dock-item:hover .icon-folder-tab { transform: translate(-2px,-2px) rotate(-9deg); }
+  .icon-folder-front { transform-box: view-box; transform-origin: 4px 15px; transition: transform 260ms cubic-bezier(.2,.8,.2,1); }
+  .icon-folder-pages { opacity: 0; transform: translateY(4px); transition: opacity 160ms ease, transform 260ms cubic-bezier(.2,.8,.2,1); }
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-folder-front,
+  .desktop-dock-item:hover .icon-folder-front { transform: translateY(4px) skewX(-3deg); }
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-folder-pages,
+  .desktop-dock-item:hover .icon-folder-pages { opacity: 1; transform: translateY(-3px); }
 
   .icon-globe-world { transform-box: fill-box; transform-origin: center; transition: transform 480ms cubic-bezier(.2,.7,.2,1); }
   :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-globe-world,
@@ -47,9 +57,12 @@
   :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-floppy-label,
   .desktop-dock-item:hover .icon-floppy-label { transform: translateY(4px); }
 
-  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-phone,
-  .desktop-dock-item:hover .icon-phone { animation: icon-phone-ring 420ms ease-in-out; }
-  @keyframes icon-phone-ring { 0%,100% { rotate: 0; } 20% { rotate: -7deg; } 40% { rotate: 6deg; } 60% { rotate: -4deg; } 80% { rotate: 3deg; } }
+  .icon-phone-receiver { transform-box: view-box; transform-origin: 16px 12px; transition: transform 260ms cubic-bezier(.2,.8,.2,1); }
+  .icon-phone-signal { opacity: 0; transition: opacity 150ms ease; }
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-phone-receiver,
+  .desktop-dock-item:hover .icon-phone-receiver { transform: translateY(-4px) rotate(-8deg); }
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-phone-signal,
+  .desktop-dock-item:hover .icon-phone-signal { opacity: 1; }
 
   :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-pdf,
   .desktop-dock-item:hover .icon-pdf { animation: icon-paper-lift 400ms cubic-bezier(.2,.8,.2,1); }
@@ -100,8 +113,8 @@
 @media (prefers-reduced-motion: reduce) {
   .desktop-icon-grid button:hover svg, .desktop-trash-icon button:hover svg,
   .desktop-dock-item:hover svg, .icon-grid button:hover svg { animation: none !important; transition: none !important; }
-  .icon-trash-lid, .icon-trash-paper, .icon-folder-tab, .icon-globe-world, .icon-education-cap,
-  .icon-page-corner, .icon-skill-core, .icon-floppy-label, .icon-game-button, .icon-mail-flap,
-  .icon-award-star { transition: none !important; }
+  .icon-trash-lid, .icon-trash-paper, .icon-folder-tab, .icon-folder-front, .icon-folder-pages,
+  .icon-globe-world, .icon-education-cap, .icon-page-corner, .icon-skill-core, .icon-floppy-label,
+  .icon-game-button, .icon-mail-flap, .icon-award-star, .icon-phone-receiver, .icon-phone-signal { transition: none !important; }
   .icon-chip-light, .icon-terminal-cursor { animation: none !important; }
 }
