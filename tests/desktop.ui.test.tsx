@@ -127,10 +127,10 @@ describe("certificate wall", () => {
     const items = Object.entries(CERTIFICATE_DETAILS).map(([filename, details]) => ({
       filename, category: details.category ?? "uncategorized" as const, sortDate: details.sortDate,
     }));
-    expect(selectCertificates(items, "events", "newest")).toHaveLength(10);
+    expect(selectCertificates(items, "events", "newest")).toHaveLength(12);
     expect(selectCertificates(items, "workshops", "newest")).toHaveLength(1);
     expect(selectCertificates(items, "achievements", "newest").map((item) => item.filename)).toEqual(["certificate6.webp"]);
-    expect(selectCertificates(items, "all", "newest")[0].filename).toBe("certificate6.webp");
+    expect(selectCertificates(items, "all", "newest")[0].filename).toBe("certificate13.webp");
     expect(selectCertificates(items, "all", "archive")[0].filename).toBe("certificate1.webp");
     expect(items[0].filename).toBe("certificate1.webp");
     expect(CERTIFICATE_DETAILS["certificate7.webp"].outcome).toBe("Participation");
@@ -141,7 +141,10 @@ describe("certificate wall", () => {
     expect(CERTIFICATE_DETAILS["certificate11.webp"].sortDate).toBeUndefined();
     expect(CERTIFICATE_DETAILS["certificate12.webp"]).toMatchObject({ title: "Affecio Hacks '26", issuer: "Affecio", category: "events", outcome: "Participation" });
     expect(CERTIFICATE_DETAILS["certificate12.webp"].sortDate).toBeUndefined();
-    expect(selectCertificates(items, "all", "newest").slice(-3).map((item) => item.filename)).toEqual(["certificate10.webp", "certificate11.webp", "certificate12.webp"]);
+    expect(CERTIFICATE_DETAILS["certificate13.webp"]).toMatchObject({ title: "Orbix · 48-Hour Global Open Innovation Hackathon", issuer: "Makers Need More", date: "21–23 Nov 2026", sortDate: "2026-11-23", category: "events", outcome: "Participation" });
+    expect(CERTIFICATE_DETAILS["certificate14.webp"]).toMatchObject({ title: "CodeHack India · National-Level Hackathon", issuer: "WeCodeCoders", category: "events", outcome: "Participation" });
+    expect(CERTIFICATE_DETAILS["certificate14.webp"].sortDate).toBeUndefined();
+    expect(selectCertificates(items, "all", "newest").slice(-4).map((item) => item.filename)).toEqual(["certificate10.webp", "certificate11.webp", "certificate12.webp", "certificate14.webp"]);
   });
 
   it("changes the displayed results and order with accessible controls", async () => {
@@ -151,7 +154,7 @@ describe("certificate wall", () => {
     await user.click(within(screen.getByRole("navigation", { name: "Quick launch" })).getByRole("button", { name: "Open Achievements" }));
     await screen.findByRole("heading", { name: /Proof,.*framed/ });
     await user.click(screen.getByRole("button", { name: "Achievements", exact: true }));
-    expect(screen.getByText("Showing 1 of 12")).toBeTruthy();
+    expect(screen.getByText("Showing 1 of 14")).toBeTruthy();
     expect(screen.getByText("Top 50", { exact: true })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "View Code Variant · Top 50 Achievers full size" }));
     const codeVariant = screen.getByRole("dialog", { name: "Code Variant · Top 50 Achievers" });
@@ -159,10 +162,12 @@ describe("certificate wall", () => {
     expect(within(codeVariant).getByRole("link", { name: /Open image at full resolution/ }).getAttribute("href")).toBe(fullImage.getAttribute("src"));
     await user.click(within(codeVariant).getByRole("button", { name: "Close certificate preview" }));
     await user.click(screen.getByRole("button", { name: "Events", exact: true }));
-    expect(screen.getByText("Showing 10 of 12")).toBeTruthy();
+    expect(screen.getByText("Showing 12 of 14")).toBeTruthy();
     expect(screen.getByText("Code star 30 · National-Level Hackathon")).toBeTruthy();
     expect(screen.getByText("Codex 48 · National-Level Hackathon")).toBeTruthy();
     expect(screen.getByText("Affecio Hacks '26")).toBeTruthy();
+    expect(screen.getByText("Orbix · 48-Hour Global Open Innovation Hackathon")).toBeTruthy();
+    expect(screen.getByText("CodeHack India · National-Level Hackathon")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "View Affecio Hacks '26 full size" }));
     const affecio = screen.getByRole("dialog", { name: "Affecio Hacks '26" });
     expect(within(affecio).getByText("Participation · Affecio")).toBeTruthy();
@@ -171,12 +176,20 @@ describe("certificate wall", () => {
     const preview = screen.getByRole("dialog", { name: "Codex 48 · National-Level Hackathon" });
     expect(within(preview).getByText("Participation · WeCodeCoders")).toBeTruthy();
     await user.click(within(preview).getByRole("button", { name: "Close certificate preview" }));
+    await user.click(screen.getByRole("button", { name: "View Orbix · 48-Hour Global Open Innovation Hackathon full size" }));
+    const orbix = screen.getByRole("dialog", { name: "Orbix · 48-Hour Global Open Innovation Hackathon" });
+    expect(within(orbix).getByText("Participation · Makers Need More · 21–23 Nov 2026")).toBeTruthy();
+    await user.click(within(orbix).getByRole("button", { name: "Close certificate preview" }));
+    await user.click(screen.getByRole("button", { name: "View CodeHack India · National-Level Hackathon full size" }));
+    const codeHack = screen.getByRole("dialog", { name: "CodeHack India · National-Level Hackathon" });
+    expect(within(codeHack).getByText("Participation · WeCodeCoders")).toBeTruthy();
+    await user.click(within(codeHack).getByRole("button", { name: "Close certificate preview" }));
     expect(screen.queryByText("Top 50", { exact: true })).toBeNull();
     await user.click(screen.getByRole("button", { name: "All", exact: true }));
     await user.selectOptions(screen.getByLabelText("Sort"), "archive");
     expect(document.querySelector(".cert-caption h2")?.textContent).toBe("GitHub Hands-On Workshop");
     await user.selectOptions(screen.getByLabelText("Sort"), "newest");
-    expect(document.querySelector(".cert-caption h2")?.textContent).toBe("Code Variant · Top 50 Achievers");
+    expect(document.querySelector(".cert-caption h2")?.textContent).toBe("Orbix · 48-Hour Global Open Innovation Hackathon");
   });
 });
 
