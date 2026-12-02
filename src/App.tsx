@@ -10,21 +10,16 @@ import { ToastProvider } from "./context/ToastContext";
 
 const RecruiterPortfolio = lazy(() => import("./cinematic/CinematicPortfolio"));
 
-function shouldShowCinematicPortfolio() {
-  const params = new URLSearchParams(window.location.search);
-  const explicitDesktopView = params.get("view") === "desktop";
-  const existingDesktopDeepLink = !params.has("view") && window.location.hash.startsWith("#/app/");
-  return !explicitDesktopView && !existingDesktopDeepLink;
-}
-
 export default function App() {
   const [booted, setBooted] = useState(false);
-  const [recruiterView, setRecruiterView] = useState(shouldShowCinematicPortfolio);
+  const [recruiterView, setRecruiterView] = useState(
+    () => new URLSearchParams(window.location.search).get("view") === "recruiter"
+  );
   const assets = useBootAssets();
 
   useEffect(() => {
     document.title = recruiterView
-      ? `${profile.name} — Still Becoming`
+      ? `${profile.name} — Developer Portfolio`
       : `${profile.name} — Portfolio`;
   }, [recruiterView]);
 
@@ -44,7 +39,7 @@ export default function App() {
   // and browser Back/Forward restores the previous experience.
   useEffect(() => {
     function syncViewFromUrl() {
-      setRecruiterView(shouldShowCinematicPortfolio());
+      setRecruiterView(new URLSearchParams(window.location.search).get("view") === "recruiter");
     }
     window.addEventListener("popstate", syncViewFromUrl);
     return () => window.removeEventListener("popstate", syncViewFromUrl);
@@ -52,7 +47,8 @@ export default function App() {
 
   function changeView(next: "desktop" | "recruiter") {
     const url = new URL(window.location.href);
-    url.searchParams.set("view", next === "recruiter" ? "recruiter" : "desktop");
+    if (next === "recruiter") url.searchParams.set("view", "recruiter");
+    else url.searchParams.delete("view");
     window.history.pushState({}, "", `${url.pathname}${url.search}${url.hash}`);
     setRecruiterView(next === "recruiter");
   }
@@ -62,7 +58,7 @@ export default function App() {
       <Analytics />
       {recruiterView ? (
         <div className="min-h-screen w-full">
-          <Suspense fallback={<div className="min-h-screen bg-[#0a0e11]" aria-label="Loading portfolio" />}>
+          <Suspense fallback={<div className="min-h-screen bg-[#f6f4ee]" aria-label="Loading portfolio" />}>
             <RecruiterPortfolio onReturnToDesktop={() => changeView("desktop")} />
           </Suspense>
         </div>
