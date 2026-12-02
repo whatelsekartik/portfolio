@@ -8,7 +8,7 @@ import { profile } from "./data/portfolioData";
 import { useBootAssets } from "./utils/useBootAssets";
 import { ToastProvider } from "./context/ToastContext";
 
-const RecruiterPortfolio = lazy(() => import("./components/RecruiterPortfolio"));
+const RecruiterPortfolio = lazy(() => import("./cinematic/CinematicPortfolio"));
 
 export default function App() {
   const [booted, setBooted] = useState(false);

@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import userEvent from "@testing-library/user-event";
 import Desktop from "../src/components/Desktop";
 import RecruiterPortfolio from "../src/components/RecruiterPortfolio";
+import { gsap, ScrollTrigger } from "../src/cinematic/lib/gsap";
 import { APPS } from "../src/apps/appDefs";
 import { FileIcon } from "../src/components/Icons";
 import ProjectDetailApp from "../src/apps/ProjectDetailApp";
@@ -28,11 +29,38 @@ beforeEach(() => {
     media: query, addEventListener: vi.fn(), removeEventListener: vi.fn(),
     addListener: vi.fn(), removeListener: vi.fn(), dispatchEvent: vi.fn(),
   }));
-  window.requestAnimationFrame = (callback) => window.setTimeout(() => callback(Date.now()), 0);
+  const raf = (callback: FrameRequestCallback) => setTimeout(() => callback(Date.now()), 0) as unknown as number;
+  const caf = (id: number) => clearTimeout(id);
+  ScrollTrigger.enable();
+  window.requestAnimationFrame = globalThis.requestAnimationFrame = raf;
+  window.cancelAnimationFrame = globalThis.cancelAnimationFrame = caf;
+  Object.defineProperty(SVGElement.prototype, "getTotalLength", { configurable: true, value: () => 1000 });
+  Object.defineProperty(SVGElement.prototype, "getPointAtLength", { configurable: true, value: () => ({ x: 120, y: 90 }) });
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null as never);
+  globalThis.IntersectionObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+    takeRecords() { return []; }
+    root = null;
+    rootMargin = "0px";
+    thresholds = [0];
+  };
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
   HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
   HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
 });
-afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+afterEach(() => {
+  cleanup();
+  ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+  ScrollTrigger.disable();
+  gsap.ticker.sleep();
+  vi.restoreAllMocks();
+});
 
 describe("desktop icons", () => {
   it("gives Education its own graduation icon and exposes animated SVG parts", () => {
@@ -223,18 +251,14 @@ describe("Campus+ analytics snapshot", () => {
     expect(section.textContent).not.toMatch(/referr?ers|reddit|instagram/i);
   });
 
-  it("includes the same metrics and scroll-triggered scenes in the quick portfolio", () => {
+  it("uses the reference's complete cinematic scroll chapter design", () => {
     const { container } = render(<RecruiterPortfolio onReturnToDesktop={() => {}} />);
-    expect(container.querySelector(".rv-progress")).toBeTruthy();
-    expect(container.querySelector(".rv-scroll-reveal[data-reveal='left']")).toBeTruthy();
-    expect(container.querySelector(".rv-scroll-reveal[data-reveal='right']")).toBeTruthy();
-    expect(container.querySelectorAll(".rv-project-scene")).toHaveLength(4);
-    expect(container.querySelector(".rv-project-glyph .rv-glyph-draw-slow")).toBeTruthy();
-    expect(container.querySelector(".rv-stage-progress-track")).toBeTruthy();
-    const snapshot = screen.getByLabelText("Campus+ usage snapshot");
-    expect(within(snapshot).getByText("1,522")).toBeTruthy();
-    expect(within(snapshot).getByText("6,665")).toBeTruthy();
-    expect(within(snapshot).getByText("38%")).toBeTruthy();
-    expect(snapshot.textContent).not.toMatch(/referr?ers|reddit|instagram/i);
+    expect(container.querySelector(".cinematic-view")).toBeTruthy();
+    expect(container.querySelectorAll(".pin-stage").length).toBeGreaterThanOrEqual(7);
+    expect(container.querySelectorAll("main > div[id^='ch-']")).toHaveLength(11);
+    expect(container.querySelector(".grain")).toBeTruthy();
+    expect(container.querySelector(".vignette")).toBeTruthy();
+    expect(container.textContent).toContain("Campus+");
+    expect(container.textContent).toContain("Kartik Gaikwad");
   });
 });
