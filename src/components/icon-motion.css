@@ -1,0 +1,107 @@
+/* Small characterful responses for desktop, dock, and Finder glyphs. */
+.icon-trash-paper { opacity: 0; transform: translateY(5px); transition: opacity 180ms ease, transform 240ms ease; }
+@media (hover: hover) and (pointer: fine) {
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) svg,
+  .desktop-dock-item:hover svg,
+  .icon-grid button:hover svg {
+    transform-origin: 50% 55%;
+  }
+
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-trash-lid,
+  .desktop-dock-item:hover .icon-trash-lid {
+    transform: translate(4px, -5px) rotate(17deg);
+    transform-box: view-box;
+    transform-origin: 7px 9px;
+    transition: transform 240ms cubic-bezier(.2,.8,.2,1);
+  }
+
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-trash-paper,
+  .desktop-dock-item:hover .icon-trash-paper { opacity: 1; transform: translateY(0); }
+  .icon-trash-lid { transition: transform 240ms cubic-bezier(.2,.8,.2,1); transform-box: view-box; transform-origin: 7px 9px; }
+
+  .icon-folder-tab { transform-box: fill-box; transform-origin: left bottom; transition: transform 220ms cubic-bezier(.2,.8,.2,1); }
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-folder-tab,
+  .desktop-dock-item:hover .icon-folder-tab { transform: translate(-2px,-2px) rotate(-9deg); }
+
+  .icon-globe-world { transform-box: fill-box; transform-origin: center; transition: transform 480ms cubic-bezier(.2,.7,.2,1); }
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-globe-world,
+  .desktop-dock-item:hover .icon-globe-world { transform: rotate(22deg); }
+
+  .icon-education-cap { transform-box: view-box; transform-origin: 16px 16px; transition: transform 260ms cubic-bezier(.2,.8,.2,1); }
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-education-cap,
+  .desktop-dock-item:hover .icon-education-cap { transform: translateY(-2px) rotate(-5deg); }
+
+  .icon-page-corner { transform-box: fill-box; transform-origin: right top; transition: transform 220ms ease; }
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-page-corner,
+  .desktop-dock-item:hover .icon-page-corner { transform: translate(-2px,2px) rotate(-12deg); }
+  .icon-terminal-cursor { animation: icon-cursor-blink 1s steps(2,end) infinite; }
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-terminal-cursor,
+  .desktop-dock-item:hover .icon-terminal-cursor { animation-duration: .32s; }
+  @keyframes icon-cursor-blink { 50% { opacity: .1; } }
+
+  .icon-skill-core { transform-box: fill-box; transform-origin: center; transition: transform 260ms cubic-bezier(.2,.8,.2,1); }
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-skill-core,
+  .desktop-dock-item:hover .icon-skill-core { transform: scaleX(1.5); }
+
+  .icon-floppy-label { transition: transform 260ms cubic-bezier(.2,.8,.2,1); }
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-floppy-label,
+  .desktop-dock-item:hover .icon-floppy-label { transform: translateY(4px); }
+
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-phone,
+  .desktop-dock-item:hover .icon-phone { animation: icon-phone-ring 420ms ease-in-out; }
+  @keyframes icon-phone-ring { 0%,100% { rotate: 0; } 20% { rotate: -7deg; } 40% { rotate: 6deg; } 60% { rotate: -4deg; } 80% { rotate: 3deg; } }
+
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-pdf,
+  .desktop-dock-item:hover .icon-pdf { animation: icon-paper-lift 400ms cubic-bezier(.2,.8,.2,1); }
+  @keyframes icon-paper-lift { 0%,100% { translate: 0 0; } 48% { translate: 0 -3px; } }
+
+  .icon-game-button { transform-box: fill-box; transform-origin: center; transition: transform 180ms ease; }
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-game-button,
+  .desktop-dock-item:hover .icon-game-button { transform: scale(1.45); }
+
+  .icon-chip-light { animation: icon-chip-pulse 2.2s ease-in-out infinite; }
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-chip-light,
+  .desktop-dock-item:hover .icon-chip-light { animation-duration: .35s; }
+  @keyframes icon-chip-pulse { 50% { opacity: .3; } }
+
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-code,
+  .desktop-dock-item:hover .icon-code { animation: icon-code-pop 360ms cubic-bezier(.2,.8,.2,1); }
+  @keyframes icon-code-pop { 50% { transform: translateY(-3px) rotate(3deg); } }
+
+  .icon-mail-flap { transform-box: fill-box; transform-origin: center top; transition: transform 220ms ease; }
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-mail-flap,
+  .desktop-dock-item:hover .icon-mail-flap { transform: rotateX(180deg); }
+
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-guestbook,
+  .desktop-dock-item:hover .icon-guestbook { animation: icon-book-nod 380ms ease-in-out; }
+  @keyframes icon-book-nod { 35% { transform: rotate(-6deg) translateY(-1px); } 70% { transform: rotate(4deg); } }
+
+  .icon-award-star { transform-box: fill-box; transform-origin: center; transition: transform 480ms cubic-bezier(.2,.8,.2,1); }
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-award-star,
+  .desktop-dock-item:hover .icon-award-star { transform: rotate(72deg) scale(1.12); }
+
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-computer,
+  .desktop-dock-item:hover .icon-computer { animation: icon-screen-wake 340ms ease-out; }
+  @keyframes icon-screen-wake { 50% { filter: brightness(1.3); transform: translateY(-2px); } }
+
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-about,
+  .desktop-dock-item:hover .icon-about { animation: icon-hello 440ms ease-in-out; }
+  @keyframes icon-hello { 30% { transform: rotate(-5deg); } 65% { transform: rotate(4deg); } }
+
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-happy-mac,
+  .desktop-dock-item:hover .icon-happy-mac { animation: icon-happy 420ms ease-in-out; }
+  @keyframes icon-happy { 40% { transform: scale(1.07) rotate(-3deg); } }
+
+  :is(.desktop-icon-grid button:hover, .desktop-trash-icon button:hover, .icon-grid button:hover) .icon-web,
+  .desktop-dock-item:hover .icon-web { animation: icon-browser 360ms ease-out; }
+  @keyframes icon-browser { 50% { transform: translateY(-2px); filter: brightness(1.15); } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-icon-grid button:hover svg, .desktop-trash-icon button:hover svg,
+  .desktop-dock-item:hover svg, .icon-grid button:hover svg { animation: none !important; transition: none !important; }
+  .icon-trash-lid, .icon-trash-paper, .icon-folder-tab, .icon-globe-world, .icon-education-cap,
+  .icon-page-corner, .icon-skill-core, .icon-floppy-label, .icon-game-button, .icon-mail-flap,
+  .icon-award-star { transition: none !important; }
+  .icon-chip-light, .icon-terminal-cursor { animation: none !important; }
+}

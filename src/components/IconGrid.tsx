@@ -17,7 +17,7 @@ export default function IconGrid({ items }: { items: GridItem[] }) {
 
   return (
     <div
-      className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,104px),1fr))] gap-x-3 gap-y-4"
+      className="icon-grid grid grid-cols-[repeat(auto-fill,minmax(min(100%,104px),1fr))] gap-x-3 gap-y-4"
       onClick={() => setSelected(null)}
     >
       {items.map((it) => {

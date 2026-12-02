@@ -5,6 +5,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import userEvent from "@testing-library/user-event";
 import Desktop from "../src/components/Desktop";
 import RecruiterPortfolio from "../src/components/RecruiterPortfolio";
+import { APPS } from "../src/apps/appDefs";
+import { FileIcon } from "../src/components/Icons";
 import ProjectDetailApp from "../src/apps/ProjectDetailApp";
 import { SystemProvider } from "../src/context/SystemContext";
 import { ToastProvider } from "../src/context/ToastContext";
@@ -31,6 +33,17 @@ beforeEach(() => {
   HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+
+describe("desktop icons", () => {
+  it("gives Education its own graduation icon and exposes animated SVG parts", () => {
+    expect(APPS.education.icon).toBe("education");
+    expect(APPS.contributions.icon).toBe("globe");
+    const { container } = render(<><FileIcon kind={APPS.education.icon} /><FileIcon kind="trash" /></>);
+    expect(container.querySelector("svg.icon-education .icon-education-cap")).toBeTruthy();
+    expect(container.querySelector("svg.icon-trash .icon-trash-lid")).toBeTruthy();
+    expect(container.querySelector("svg.icon-trash .icon-trash-paper")).toBeTruthy();
+  });
+});
 
 describe("desktop welcome and navigation", () => {
   it("shows a first-visit guide, opens a shortcut, and persists dismissal", async () => {

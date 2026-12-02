@@ -65,7 +65,7 @@ export const root: FsDir = dir("Macintosh HD", [
     ...skillGroups.map((g) => textFile(`${g.name}.txt`, skillsText(g))),
   ]),
   dir("Education", [
-    file("Education.htm", "globe", "education"),
+    file("Education.htm", "education", "education"),
     ...education.schools.map((s) =>
       textFile(`${s.school}.txt`, [s.school, s.degree, s.period, "", ...s.details].join("\n"))
     ),

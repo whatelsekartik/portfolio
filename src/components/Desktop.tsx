@@ -77,7 +77,7 @@ export default function Desktop({ onOpenRecruiterView, ready }: { onOpenRecruite
     <div role="group" aria-label="Desktop applications" className="desktop-icon-grid absolute top-8 right-2 bottom-24 flex flex-col flex-wrap-reverse content-start gap-x-0 gap-y-0 max-sm:right-1 max-sm:left-1 max-sm:bottom-20 max-sm:grid max-sm:grid-cols-3 max-sm:gap-y-2 max-sm:content-start max-sm:justify-items-center max-sm:overflow-y-auto max-sm:overflow-x-hidden max-sm:overscroll-contain">
       {DESKTOP_APPS.map(id => <div key={id} className={MOBILE_APPS.includes(id) ? "" : "max-sm:hidden"}><DesktopIcon label={APPS[id].label} icon={<FileIcon kind={APPS[id].icon} className="h-full w-full" />} onOpen={() => openApp(id)} /></div>)}
     </div>
-    <div className="absolute right-2 bottom-6 max-sm:hidden"><DesktopIcon label="Trash" icon={<IconTrash className="h-full w-full" full={!trashEmpty} />} onOpen={() => openApp("trash")} /></div>
+    <div className="desktop-trash-icon absolute right-2 bottom-6 max-sm:hidden"><DesktopIcon label="Trash" icon={<IconTrash className="h-full w-full" full={!trashEmpty} />} onOpen={() => openApp("trash")} /></div>
     <nav className="desktop-dock" aria-label="Quick launch">
       {DOCK_APPS.map(id => {
         const running = windows.some(win => win.appId === id && !win.isMinimized);

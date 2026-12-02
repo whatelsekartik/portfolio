@@ -26,18 +26,18 @@ function Svg({ className, children }: IconProps & { children: ReactNode }) {
 }
 
 /** Filled rectangle with a 1-unit black outline drawn inside its bounds. */
-function B({ x, y, w, h, f = W }: { x: number; y: number; w: number; h: number; f?: string }) {
+function B({ x, y, w, h, f = W, className }: { x: number; y: number; w: number; h: number; f?: string; className?: string }) {
   return (
     <>
-      <rect x={x} y={y} width={w} height={h} fill={f} />
+      <rect className={className} x={x} y={y} width={w} height={h} fill={f} />
       <rect x={x + 0.5} y={y + 0.5} width={w - 1} height={h - 1} fill="none" stroke={K} strokeWidth={1} />
     </>
   );
 }
 
 /** Plain filled rectangle. */
-function R({ x, y, w, h, f = K }: { x: number; y: number; w: number; h: number; f?: string }) {
-  return <rect x={x} y={y} width={w} height={h} fill={f} />;
+function R({ x, y, w, h, f = K, className }: { x: number; y: number; w: number; h: number; f?: string; className?: string }) {
+  return <rect className={className} x={x} y={y} width={w} height={h} fill={f} />;
 }
 
 /** Single pixels from a list of [x, y]. */
@@ -77,7 +77,7 @@ function WindowFrame({ f = W, bar = true }: { f?: string; bar?: boolean }) {
 
 export function IconComputer({ className }: IconProps) {
   return (
-    <Svg className={className}>
+    <Svg className={"icon-computer " + (className ?? "")}>
       <B x={7} y={3} w={18} h={22} f="#e6dfc8" />
       <B x={10} y={6} w={12} h={10} f="#9fe0e0" />
       <R x={11} y={7} w={4} h={1} f={W} />
@@ -90,7 +90,7 @@ export function IconComputer({ className }: IconProps) {
 
 export function IconHappyMac({ className }: IconProps) {
   return (
-    <Svg className={className}>
+    <Svg className={"icon-happy-mac " + (className ?? "")}>
       <B x={6} y={3} w={20} h={22} f="#e6dfc8" />
       <B x={9} y={6} w={14} h={13} f={W} />
       <R x={12} y={9} w={1} h={3} />
@@ -107,8 +107,8 @@ export function IconHappyMac({ className }: IconProps) {
 
 export function IconFolder({ className }: IconProps) {
   return (
-    <Svg className={className}>
-      <B x={3} y={7} w={12} h={6} f="#ffe9a8" />
+    <Svg className={"icon-folder " + (className ?? "")}>
+      <B x={3} y={7} w={12} h={6} f="#ffe9a8" className="icon-folder-tab" />
       <B x={3} y={10} w={26} h={17} f="#ffd966" />
       <R x={4} y={11} w={24} h={1} f="#fff2c2" />
     </Svg>
@@ -117,10 +117,10 @@ export function IconFolder({ className }: IconProps) {
 
 export function IconDocument({ className }: IconProps) {
   return (
-    <Svg className={className}>
+    <Svg className={"icon-document " + (className ?? "")}>
       <path d="M7 3H21L26 8V29H7Z" fill={W} />
       <path d="M7.5 3.5H20.5L25.5 8.5V28.5H7.5Z" fill="none" stroke={K} strokeWidth={1} />
-      <path d="M20.5 3.5V8.5H25.5" fill="#ddd" stroke={K} strokeWidth={1} />
+      <path className="icon-page-corner" d="M20.5 3.5V8.5H25.5" fill="#ddd" stroke={K} strokeWidth={1} />
       <R x={10} y={13} w={12} h={1} />
       <R x={10} y={17} w={12} h={1} />
       <R x={10} y={21} w={12} h={1} />
@@ -131,10 +131,10 @@ export function IconDocument({ className }: IconProps) {
 
 export function IconReadme({ className }: IconProps) {
   return (
-    <Svg className={className}>
+    <Svg className={"icon-readme " + (className ?? "")}>
       <path d="M7 3H21L26 8V29H7Z" fill={W} />
       <path d="M7.5 3.5H20.5L25.5 8.5V28.5H7.5Z" fill="none" stroke={K} strokeWidth={1} />
-      <path d="M20.5 3.5V8.5H25.5" fill="#ddd" stroke={K} strokeWidth={1} />
+      <path className="icon-page-corner" d="M20.5 3.5V8.5H25.5" fill="#ddd" stroke={K} strokeWidth={1} />
       <R x={10} y={11} w={8} h={2} />
       <R x={10} y={15} w={12} h={1} />
       <R x={10} y={18} w={9} h={1} />
@@ -148,7 +148,7 @@ export function IconReadme({ className }: IconProps) {
 
 export function IconAbout({ className }: IconProps) {
   return (
-    <Svg className={className}>
+    <Svg className={"icon-about " + (className ?? "")}>
       {/* trench coat */}
       <B x={5} y={22} w={22} h={8} f="#a8946a" />
       <path d="M10.5 22.5L16 28L21.5 22.5Z" fill="#e8dcb4" stroke={K} strokeWidth={1} />
@@ -169,20 +169,20 @@ export function IconAbout({ className }: IconProps) {
 
 export function IconTerminal({ className }: IconProps) {
   return (
-    <Svg className={className}>
+    <Svg className={"icon-terminal " + (className ?? "")}>
       <WindowFrame f="#151515" />
       <Glyph x={7} y={15} f="#6cf06c" rows={["X.", ".X", "..X", ".X", "X."]} />
       <R x={13} y={19} w={6} h={1} f="#6cf06c" />
-      <R x={22} y={15} w={1} h={1} f="#6cf06c" />
+      <R className="icon-terminal-cursor" x={22} y={15} w={1} h={1} f="#6cf06c" />
     </Svg>
   );
 }
 
 export function IconSkills({ className }: IconProps) {
   return (
-    <Svg className={className}>
+    <Svg className={"icon-skills " + (className ?? "")}>
       <WindowFrame />
-      <R x={12} y={13} w={8} h={2} f="#2b3a8f" />
+      <R className="icon-skill-core" x={12} y={13} w={8} h={2} f="#2b3a8f" />
       <R x={11} y={15} w={3} h={3} f="#2b3a8f" />
       <R x={18} y={15} w={3} h={3} f="#2b3a8f" />
       <R x={17} y={18} w={3} h={2} f="#2b3a8f" />
@@ -194,26 +194,28 @@ export function IconSkills({ className }: IconProps) {
 
 export function IconGlobe({ className }: IconProps) {
   return (
-    <Svg className={className}>
-      <circle cx={16} cy={16} r={12.5} fill="#4a9be0" stroke={K} strokeWidth={1} />
-      <path d="M8 10L13 8L16 11L14 15L10 14Z" fill="#5cbf5c" />
-      <path d="M17 17L22 15L24 20L20 25L17 22Z" fill="#5cbf5c" />
-      <path d="M22 9L25 11L23 13Z" fill="#5cbf5c" />
-      <ellipse cx={16} cy={16} rx={5.5} ry={12.5} fill="none" stroke={K} strokeWidth={1} />
-      <R x={4} y={16} w={24} h={1} />
-      <R x={9} y={9} w={14} h={1} />
-      <R x={9} y={23} w={14} h={1} />
+    <Svg className={"icon-globe " + (className ?? "")}>
+      <g className="icon-globe-world">
+        <circle cx={16} cy={16} r={12.5} fill="#4a9be0" stroke={K} strokeWidth={1} />
+        <path d="M8 10L13 8L16 11L14 15L10 14Z" fill="#5cbf5c" />
+        <path d="M17 17L22 15L24 20L20 25L17 22Z" fill="#5cbf5c" />
+        <path d="M22 9L25 11L23 13Z" fill="#5cbf5c" />
+        <ellipse cx={16} cy={16} rx={5.5} ry={12.5} fill="none" stroke={K} strokeWidth={1} />
+        <R x={4} y={16} w={24} h={1} />
+        <R x={9} y={9} w={14} h={1} />
+        <R x={9} y={23} w={14} h={1} />
+      </g>
     </Svg>
   );
 }
 
 export function IconFloppy({ className }: IconProps) {
   return (
-    <Svg className={className}>
+    <Svg className={"icon-floppy " + (className ?? "")}>
       <path d="M4 4H25L28 7V28H4Z" fill="#2f3fa0" />
       <path d="M4.5 4.5H24.5L27.5 7.5V27.5H4.5Z" fill="none" stroke={K} strokeWidth={1} />
       <B x={9} y={4} w={14} h={9} f="#c8c8c8" />
-      <R x={17} y={6} w={3} h={5} />
+      <R className="icon-floppy-label" x={17} y={6} w={3} h={5} />
       <B x={7} y={16} w={18} h={12} f={W} />
       <R x={9} y={19} w={14} h={1} f="#6a6a6a" />
       <R x={9} y={22} w={14} h={1} f="#6a6a6a" />
@@ -224,7 +226,7 @@ export function IconFloppy({ className }: IconProps) {
 
 export function IconTrash({ className, full }: IconProps & { full?: boolean }) {
   return (
-    <Svg className={className}>
+    <Svg className={"icon-trash " + (className ?? "")}>
       {full && (
         <>
           <path d="M10 8L12 3L15 6L17 2L20 6L22 4L23 8Z" fill="#f2f2f2" stroke={K} strokeWidth={1} />
@@ -233,8 +235,9 @@ export function IconTrash({ className, full }: IconProps & { full?: boolean }) {
       )}
       <path d="M8 10H24L22 29H10Z" fill={W} />
       <path d="M8.5 10.5H23.5L21.6 28.5H10.4Z" fill="none" stroke={K} strokeWidth={1} />
-      <B x={6} y={7} w={20} h={3} />
-      {!full && <B x={12} y={4} w={8} h={3} />}
+      <g className="icon-trash-paper"><path d="M11 22l3-4 3 3 3-4 2 7H12z" fill="#d7d2c6" stroke={K} strokeWidth={.7} /></g>
+      <g className="icon-trash-lid"><B x={6} y={7} w={20} h={3} />
+      {!full && <B x={12} y={4} w={8} h={3} />}</g>
       <R x={12} y={13} w={1} h={13} />
       <R x={16} y={13} w={1} h={13} />
       <R x={20} y={13} w={1} h={13} />
@@ -244,7 +247,7 @@ export function IconTrash({ className, full }: IconProps & { full?: boolean }) {
 
 export function IconPhone({ className }: IconProps) {
   return (
-    <Svg className={className}>
+    <Svg className={"icon-phone " + (className ?? "")}>
       <B x={3} y={9} w={5} h={7} f="#c14f4f" />
       <B x={24} y={9} w={5} h={7} f="#c14f4f" />
       <B x={6} y={7} w={20} h={5} f="#c14f4f" />
@@ -259,7 +262,7 @@ export function IconPhone({ className }: IconProps) {
 
 export function IconPdf({ className }: IconProps) {
   return (
-    <Svg className={className}>
+    <Svg className={"icon-pdf " + (className ?? "")}>
       <B x={6} y={4} w={20} h={25} f="#c8a06a" />
       <B x={12} y={2} w={8} h={5} f="#b8b8b8" />
       <B x={9} y={8} w={14} h={19} f={W} />
@@ -276,7 +279,7 @@ export function IconPdf({ className }: IconProps) {
 
 export function IconWeb({ className }: IconProps) {
   return (
-    <Svg className={className}>
+    <Svg className={"icon-web " + (className ?? "")}>
       <WindowFrame />
       <R x={6} y={13} w={20} h={3} f="#e6e6e6" />
       <R x={7} y={14} w={10} h={1} f="#999" />
@@ -290,11 +293,11 @@ export function IconWeb({ className }: IconProps) {
 
 export function IconGame({ className }: IconProps) {
   return (
-    <Svg className={className}>
+    <Svg className={"icon-game " + (className ?? "")}>
       <B x={3} y={9} w={26} h={15} f="#9a9aa8" />
       <R x={7} y={15} w={7} h={2} />
       <R x={9.5} y={12.5} w={2} h={7} />
-      <circle cx={21.5} cy={14.5} r={2} fill="#d94141" stroke={K} strokeWidth={1} />
+      <circle className="icon-game-button" cx={21.5} cy={14.5} r={2} fill="#d94141" stroke={K} strokeWidth={1} />
       <circle cx={25} cy={18} r={2} fill="#3b6fd8" stroke={K} strokeWidth={1} />
       <R x={14} y={20} w={4} h={1} />
     </Svg>
@@ -303,7 +306,7 @@ export function IconGame({ className }: IconProps) {
 
 export function IconChip({ className }: IconProps) {
   return (
-    <Svg className={className}>
+    <Svg className={"icon-chip " + (className ?? "")}>
       {[11, 14, 17, 20].map((n) => (
         <g key={n}>
           <R x={n} y={4} w={2} h={5} f="#a8a8a8" />
@@ -314,7 +317,7 @@ export function IconChip({ className }: IconProps) {
       ))}
       <B x={8} y={8} w={16} h={16} f="#2e2e2e" />
       <R x={10} y={10} w={2} h={2} f="#9a9a9a" />
-      <R x={13} y={15} w={6} h={1} f="#6cf06c" />
+      <R className="icon-chip-light" x={13} y={15} w={6} h={1} f="#6cf06c" />
       <R x={13} y={18} w={4} h={1} f="#6cf06c" />
     </Svg>
   );
@@ -322,10 +325,10 @@ export function IconChip({ className }: IconProps) {
 
 export function IconCode({ className }: IconProps) {
   return (
-    <Svg className={className}>
+    <Svg className={"icon-code " + (className ?? "")}>
       <path d="M4 3H21L26 8V29H4Z" fill={W} />
       <path d="M4.5 3.5H20.5L25.5 8.5V28.5H4.5Z" fill="none" stroke={K} strokeWidth={1} />
-      <path d="M20.5 3.5V8.5H25.5" fill="#ddd" stroke={K} strokeWidth={1} />
+      <path className="icon-page-corner" d="M20.5 3.5V8.5H25.5" fill="#ddd" stroke={K} strokeWidth={1} />
       <Px pts={[[12, 14], [11, 15], [10, 16], [9, 17], [10, 18], [11, 19], [12, 20]]} f="#2b3a8f" />
       <Px pts={[[17, 14], [18, 15], [19, 16], [20, 17], [19, 18], [18, 19], [17, 20]]} f="#2b3a8f" />
       <R x={14} y={13} w={1} h={9} f="#c14f4f" />
@@ -335,9 +338,9 @@ export function IconCode({ className }: IconProps) {
 
 export function IconMail({ className }: IconProps) {
   return (
-    <Svg className={className}>
+    <Svg className={"icon-mail " + (className ?? "")}>
       <B x={3} y={8} w={26} h={17} />
-      <path d="M4 9L16 19L28 9" fill="none" stroke={K} strokeWidth={1} />
+      <path className="icon-mail-flap" d="M4 9L16 19L28 9" fill="none" stroke={K} strokeWidth={1} />
       <R x={4} y={9} w={24} h={1} f="#ff8ba7" />
     </Svg>
   );
@@ -345,7 +348,7 @@ export function IconMail({ className }: IconProps) {
 
 export function IconGuestbook({ className }: IconProps) {
   return (
-    <Svg className={className}>
+    <Svg className={"icon-guestbook " + (className ?? "")}>
       <B x={5} y={4} w={22} h={24} />
       <B x={5} y={4} w={6} h={24} f="#c14f4f" />
       <R x={14} y={10} w={10} h={1} />
@@ -357,13 +360,31 @@ export function IconGuestbook({ className }: IconProps) {
 
 export function IconAward({ className }: IconProps) {
   return (
-    <Svg className={className}>
+    <Svg className={"icon-award " + (className ?? "")}>
       <path d="M10 4H22V13L16 18L10 13Z" fill="#f1c66b" stroke={K} strokeWidth={1} />
       <path d="M11 4H21V12L16 16L11 12Z" fill="#e7ad5a" />
       <path d="M10 11L6 13L9 21L14 17Z" fill="#c14f4f" stroke={K} strokeWidth={1} />
       <path d="M22 11L26 13L23 21L18 17Z" fill="#3b6fd8" stroke={K} strokeWidth={1} />
-      <path d="M16 10L17.5 13L21 13.5L18.5 16L19.2 19.5L16 17.8L12.8 19.5L13.5 16L11 13.5L14.5 13Z" fill="#fffaf0" stroke={K} strokeWidth={0.8} />
-      <path d="M12 19L11 28L16 25L21 28L20 19" fill="#e7ad5a" stroke={K} strokeWidth={1} />
+      <path className="icon-award-star" d="M16 10L17.5 13L21 13.5L18.5 16L19.2 19.5L16 17.8L12.8 19.5L13.5 16L11 13.5L14.5 13Z" fill="#fffaf0" stroke={K} strokeWidth={0.8} />
+      <path className="icon-award-ribbon" d="M12 19L11 28L16 25L21 28L20 19" fill="#e7ad5a" stroke={K} strokeWidth={1} />
+    </Svg>
+  );
+}
+
+export function IconEducation({ className }: IconProps) {
+  return (
+    <Svg className={"icon-education " + (className ?? "")}>
+      {/* open book */}
+      <path d="M4 16Q10 12 16 16Q22 12 28 16V27Q22 23 16 27Q10 23 4 27Z" fill="#f2ead6" stroke={K} strokeWidth={1} />
+      <path d="M16 16V27" fill="none" stroke="#a96520" strokeWidth={1} />
+      <path d="M7 19Q11 17 14 19M7 22Q11 20 14 22M18 19Q22 17 25 19M18 22Q22 20 25 22" fill="none" stroke="#78796e" strokeWidth={.8} />
+      {/* mortarboard */}
+      <g className="icon-education-cap">
+        <path d="M3 10L16 4L29 10L16 16Z" fill="#2e4d76" stroke={K} strokeWidth={1} />
+        <path d="M8 12V18Q16 23 24 18V12" fill="#3b6fd8" stroke={K} strokeWidth={1} />
+        <path d="M27 11V19" stroke="#e5a24d" strokeWidth={1.5} />
+        <circle cx={27} cy={20} r={1.5} fill="#e5a24d" />
+      </g>
     </Svg>
   );
 }
@@ -395,6 +416,7 @@ export const ICONS = {
   folder: IconFolder,
   skills: IconSkills,
   globe: IconGlobe,
+  education: IconEducation,
   floppy: IconFloppy,
   trash: IconTrash,
   phone: IconPhone,
