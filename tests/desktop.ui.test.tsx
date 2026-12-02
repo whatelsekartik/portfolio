@@ -228,6 +228,9 @@ describe("Campus+ analytics snapshot", () => {
     expect(container.querySelector(".rv-progress")).toBeTruthy();
     expect(container.querySelector(".rv-scroll-reveal[data-reveal='left']")).toBeTruthy();
     expect(container.querySelector(".rv-scroll-reveal[data-reveal='right']")).toBeTruthy();
+    expect(container.querySelectorAll(".rv-project-scene")).toHaveLength(4);
+    expect(container.querySelector(".rv-project-glyph .rv-glyph-draw-slow")).toBeTruthy();
+    expect(container.querySelector(".rv-stage-progress-track")).toBeTruthy();
     const snapshot = screen.getByLabelText("Campus+ usage snapshot");
     expect(within(snapshot).getByText("1,522")).toBeTruthy();
     expect(within(snapshot).getByText("6,665")).toBeTruthy();

@@ -4,6 +4,7 @@ import { projectCaseStudies } from "../data/projectCaseStudies";
 import { campusAnalytics } from "../data/campusAnalytics";
 import "./RecruiterPortfolio.css";
 import "./scroll-reveal.css";
+import "./pinned-projects.css";
 
 interface RecruiterPortfolioProps {
   onReturnToDesktop: () => void;
@@ -28,14 +29,14 @@ const projectSummaries: Record<string, string> = {
 function ProjectGlyph({ kind }: { kind: string }) {
   return (
     <svg className="rv-project-glyph" viewBox="0 0 120 120" aria-hidden="true">
-      <circle className="rv-glyph-orbit" cx="60" cy="60" r="43" />
-      <circle className="rv-glyph-orbit rv-glyph-orbit--inner" cx="60" cy="60" r="27" />
+      <circle className="rv-glyph-orbit rv-glyph-draw-fast" pathLength="1" cx="60" cy="60" r="43" />
+      <circle className="rv-glyph-orbit rv-glyph-orbit--inner rv-glyph-draw-slow" pathLength="1" cx="60" cy="60" r="27" />
       {kind === "chip" ? (
-        <><rect x="43" y="43" width="34" height="34" rx="4" /><path d="M50 50h20v20H50zM60 31v12m0 34v12M31 60h12m34 0h12M39 39l8 8m26 26 8 8m0-42-8 8m-26 26-8 8" /></>
+        <><rect className="rv-glyph-draw-mid" pathLength="1" x="43" y="43" width="34" height="34" rx="4" /><path className="rv-glyph-draw-slow" pathLength="1" d="M50 50h20v20H50zM60 31v12m0 34v12M31 60h12m34 0h12M39 39l8 8m26 26 8 8m0-42-8 8m-26 26-8 8" /></>
       ) : kind === "web" ? (
-        <><path d="m44 48-13 12 13 12m32-24 13 12-13 12m-12-31-9 42" /><circle cx="60" cy="60" r="4" /></>
+        <><path className="rv-glyph-draw-mid" pathLength="1" d="m44 48-13 12 13 12m32-24 13 12-13 12m-12-31-9 42" /><circle className="rv-glyph-draw-slow" pathLength="1" cx="60" cy="60" r="4" /></>
       ) : (
-        <><path d="M60 35 82 60 60 85 38 60Z" /><path d="M60 46v28m-14-14h28" /><circle cx="60" cy="60" r="5" /></>
+        <><path className="rv-glyph-draw-mid" pathLength="1" d="M60 35 82 60 60 85 38 60Z" /><path className="rv-glyph-draw-slow" pathLength="1" d="M60 46v28m-14-14h28" /><circle className="rv-glyph-draw-slow" pathLength="1" cx="60" cy="60" r="5" /></>
       )}
     </svg>
   );
@@ -63,18 +64,37 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
       else revealObserver.observe(element);
     });
 
+    const scenes = [...document.querySelectorAll<HTMLElement>("[data-project-scene]")];
+    let frame = 0;
     const updateProgress = () => {
+      frame = 0;
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       progressRef.current?.style.setProperty("transform", `scaleX(${maxScroll > 0 ? window.scrollY / maxScroll : 0})`);
+      scenes.forEach((scene) => {
+        const stage = scene.querySelector<HTMLElement>(".rv-project-stage");
+        if (!stage) return;
+        const travel = Math.max(1, scene.offsetHeight - stage.offsetHeight);
+        const stickyTop = Number.parseFloat(window.getComputedStyle(stage).top) || 0;
+        const rect = scene.getBoundingClientRect();
+        const progress = reducedMotion ? 1 : Math.max(0, Math.min(1, (stickyTop - rect.top) / travel));
+        scene.style.setProperty("--scene-progress", progress.toFixed(4));
+        scene.style.setProperty("--scene-progress-width", `${(progress * 100).toFixed(1)}%`);
+        scene.style.setProperty("--draw-fast", Math.max(0, 1 - progress / .62).toFixed(4));
+        scene.style.setProperty("--draw-mid", Math.max(0, 1 - Math.max(0, (progress - .12) / .88)).toFixed(4));
+        scene.style.setProperty("--draw-slow", Math.max(0, 1 - Math.max(0, (progress - .34) / .66)).toFixed(4));
+        stage.classList.toggle("is-complete", progress >= .999);
+      });
     };
+    const requestProgressUpdate = () => { if (!frame) frame = window.requestAnimationFrame(updateProgress); };
     updateProgress();
-    window.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress);
+    window.addEventListener("scroll", requestProgressUpdate, { passive: true });
+    window.addEventListener("resize", requestProgressUpdate);
     return () => {
       chapterObserver?.disconnect();
       revealObserver?.disconnect();
-      window.removeEventListener("scroll", updateProgress);
-      window.removeEventListener("resize", updateProgress);
+      window.removeEventListener("scroll", requestProgressUpdate);
+      window.removeEventListener("resize", requestProgressUpdate);
+      if (frame) window.cancelAnimationFrame(frame);
     };
   }, []);
 
@@ -158,41 +178,49 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
             {projects.map((project, index) => {
               const study = projectCaseStudies[project.id];
               return (
-                <article className={`rv-project rv-project--${project.kind} rv-scroll-reveal`} data-reveal={index % 2 === 0 ? "left" : "right"} id={`project-${project.id}`} key={project.id}>
-                  <div className="rv-project-visual">
-                    <span className="rv-project-number">{String(index + 1).padStart(2, "0")}</span>
-                    <ProjectGlyph kind={project.kind} />
-                    <span className="rv-project-visual-note">{project.year}</span>
-                  </div>
-                  <div className="rv-project-main">
-                    <p className="rv-project-type">{project.kind === "chip" ? "HARDWARE / CONCEPT" : project.kind === "web" ? "WEB / PRODUCT" : "SOFTWARE / PRODUCT"}<span> — {project.year}</span></p>
-                    <h3>{project.name}<span>·</span></h3>
-                    <p className="rv-project-tagline">{project.tagline}</p>
-                    <p className="rv-project-description">{projectSummaries[project.id] ?? project.description}</p>
-                    <p className="rv-contribution">{study.contribution}</p>
-                    <ul className="rv-tags" aria-label={`${project.name} technologies`}>
-                      {project.tags.map((tag) => <li key={tag}>{tag}</li>)}
-                    </ul>
-                  </div>
-                  <aside className="rv-project-meta">
-                    <p className="rv-project-status"><span className="rv-status-dot" />{study.stageLabel}</p>
-                    {project.id === "campus-plus" && <div className="rv-analytics" aria-label="Campus+ usage snapshot">
-                      <p>{campusAnalytics.period}</p>
-                      <dl>{campusAnalytics.metrics.map((metric) => <div key={metric.label}>
-                        <dt>{metric.label}</dt><dd>{metric.value}</dd>
-                      </div>)}</dl>
-                      <small>Historical Vercel Analytics snapshot, not live data.</small>
-                    </div>}
-                    <details className="rv-project-details">
-                      <summary>Read current status <span aria-hidden="true">＋</span></summary>
-                      <p>{study.stageNote}</p>
-                    </details>
-                    <div className="rv-project-links">
-                      {project.link && <a href={project.link} target="_blank" rel="noreferrer">Open project <span>↗</span></a>}
-                      {project.repo && <a href={project.repo} target="_blank" rel="noreferrer">Source code <span>↗</span></a>}
+                <section className="rv-project-scene" data-project-scene id={`project-${project.id}`} key={project.id}>
+                  <article className={`rv-project rv-project--${project.kind} rv-project-stage`}>
+                    <div className="rv-stage-topline">
+                      <span><b>{String(index + 1).padStart(2, "0")}</b> / 0{projects.length} <i>·</i> {project.kind === "chip" ? "HARDWARE STUDY" : "BUILD NOTES"}</span>
+                      <span className="rv-stage-scroll-label">Scroll to trace <i aria-hidden="true">↓</i></span>
                     </div>
-                  </aside>
-                </article>
+                    <div className="rv-stage-layout">
+                      <div className="rv-stage-art" aria-label={`${project.name} illustration is traced as you scroll`}>
+                        <span className="rv-stage-art-kicker">DRAWING / {String(index + 1).padStart(2, "0")}</span>
+                        <ProjectGlyph kind={project.kind} />
+                        <span className="rv-stage-art-caption">{project.name} <i>·</i> {project.year}</span>
+                        <div className="rv-stage-progress-track" aria-hidden="true"><span /></div>
+                      </div>
+                      <div className="rv-project-main">
+                        <p className="rv-project-type">{project.kind === "chip" ? "HARDWARE / CONCEPT" : project.kind === "web" ? "WEB / PRODUCT" : "SOFTWARE / PRODUCT"}<span> — {project.year}</span></p>
+                        <h3>{project.name}<span>·</span></h3>
+                        <p className="rv-project-tagline">{project.tagline}</p>
+                        <p className="rv-project-description">{projectSummaries[project.id] ?? project.description}</p>
+                        <p className="rv-contribution">{study.contribution}</p>
+                        <ul className="rv-tags" aria-label={`${project.name} technologies`}>
+                          {project.tags.map((tag) => <li key={tag}>{tag}</li>)}
+                        </ul>
+                        <p className="rv-project-status"><span className="rv-status-dot" />{study.stageLabel}</p>
+                        {project.id === "campus-plus" && <div className="rv-analytics" aria-label="Campus+ usage snapshot">
+                          <p>{campusAnalytics.period}</p>
+                          <dl>{campusAnalytics.metrics.map((metric) => <div key={metric.label}>
+                            <dt>{metric.label}</dt><dd>{metric.value}</dd>
+                          </div>)}</dl>
+                          <small>Historical Vercel Analytics snapshot, not live data.</small>
+                        </div>}
+                        <details className="rv-project-details">
+                          <summary>Read current status <span aria-hidden="true">＋</span></summary>
+                          <p>{study.stageNote}</p>
+                        </details>
+                        <div className="rv-project-links">
+                          {project.link && <a href={project.link} target="_blank" rel="noreferrer">Open project <span>↗</span></a>}
+                          {project.repo && <a href={project.repo} target="_blank" rel="noreferrer">Source code <span>↗</span></a>}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="rv-stage-footer"><span>SCROLL PROGRESS <b>{String(index + 1).padStart(2, "0")}</b> / 0{projects.length}</span><span>Next: {projects[(index + 1) % projects.length].name} <i aria-hidden="true">↓</i></span></div>
+                  </article>
+                </section>
               );
             })}
           </div>
