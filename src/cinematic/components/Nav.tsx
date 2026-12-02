@@ -90,7 +90,7 @@ export default function Nav({ onReturnToDesktop }: { onReturnToDesktop: () => vo
       <button
         onClick={onReturnToDesktop}
         aria-label="Return to Interactive desktop"
-        className="fixed left-5 top-[4.2rem] z-[80] font-mono text-[0.58rem] uppercase tracking-[0.16em] text-paper/45 transition-colors hover:text-amber md:left-8 md:top-[4.7rem]"
+        className="fixed left-5 top-[4.2rem] z-[80] font-mono text-[0.7rem] uppercase tracking-[0.14em] text-paper/45 transition-colors hover:text-amber md:left-8 md:top-[4.7rem]"
       >
         ← Desktop
       </button>
@@ -141,7 +141,7 @@ export default function Nav({ onReturnToDesktop }: { onReturnToDesktop: () => vo
               aria-current={i === active ? "true" : undefined}
               className="group relative flex items-center justify-end gap-3 pr-3"
             >
-              <span className="pointer-events-none translate-x-2 whitespace-nowrap font-mono text-[0.62rem] uppercase tracking-[0.2em] text-paper/80 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
+              <span className="pointer-events-none translate-x-2 whitespace-nowrap font-mono text-[0.72rem] uppercase tracking-[0.16em] text-paper/80 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
                 {c.title}
               </span>
               <span

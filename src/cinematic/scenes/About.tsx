@@ -106,7 +106,7 @@ export default function About() {
             </p>
             <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 md:mt-9">
               {caps.map((c, i) => (
-                <li key={c.k} className={`cap cap-${i} flex items-center gap-2 font-mono text-[0.68rem] uppercase tracking-[0.16em]`}>
+                <li key={c.k} className={`cap cap-${i} flex items-center gap-2 font-mono text-[0.76rem] uppercase tracking-[0.13em]`}>
                   <span className="text-amber">{c.k}</span>
                   {c.t}
                 </li>

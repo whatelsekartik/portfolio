@@ -176,7 +176,7 @@ export default function Rhythm() {
               {stages.map((s, i) => (
                 <span
                   key={s.t}
-                  className={`nlabel nlabel-${i} ${i === 0 ? "-translate-x-[30%]" : i === 3 ? "-translate-x-[70%]" : "-translate-x-1/2"} md:-translate-x-1/2 absolute w-[4.5rem] text-center font-mono text-[0.55rem] uppercase leading-tight tracking-[0.12em] md:w-40 md:text-[0.65rem]`}
+                  className={`nlabel nlabel-${i} ${i === 0 ? "-translate-x-[30%]" : i === 3 ? "-translate-x-[70%]" : "-translate-x-1/2"} md:-translate-x-1/2 absolute w-[4.5rem] text-center font-mono text-[0.68rem] uppercase leading-snug tracking-[0.1em] md:w-40 md:text-[0.74rem]`}
                   style={{ left: `${NODE_X[i] / 10}%` }}
                 >
                   {s.t}

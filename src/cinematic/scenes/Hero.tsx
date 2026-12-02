@@ -12,7 +12,7 @@ const floats = [
   { t: "?", d: 3, s: "left-[46%] top-[12%]", c: "font-display text-5xl italic text-paper/30 md:text-8xl" },
   { t: "iterate", d: 1, s: "right-[14%] bottom-[30%]", c: "italic font-display text-2xl text-paper/25 md:text-4xl" },
   { t: "</>", d: 2, s: "right-[30%] bottom-[16%]", c: "font-mono text-xl text-teal/60 md:text-3xl" },
-  { t: "v0.1 — work in progress", d: 1, s: "left-[6%] top-[58%]", c: "font-mono text-[0.65rem] uppercase tracking-[0.25em] text-mute/70" },
+  { t: "v0.1 — work in progress", d: 1, s: "left-[6%] top-[58%]", c: "font-mono text-[0.72rem] uppercase tracking-[0.18em] text-mute/70" },
   { t: "logic", d: 2, s: "right-[6%] top-[52%] max-md:top-[34%]", c: "font-grot text-xl font-light text-teal/50 md:text-3xl" },
 ];
 

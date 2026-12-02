@@ -324,9 +324,9 @@ export default function AutoPlay() {
         htmlFor="autoplay-speed"
         className="flex w-36 flex-col gap-1 rounded-2xl border border-paper/15 bg-ink/80 px-3 py-2 shadow-lg backdrop-blur-md sm:w-40"
       >
-        <span className="flex items-center justify-between font-mono text-[0.55rem] uppercase tracking-[0.16em] text-paper/55">
+        <span className="flex items-center justify-between font-mono text-[0.68rem] uppercase tracking-[0.12em] text-paper/55">
           <span>Speed</span>
-          <output htmlFor="autoplay-speed" className="text-[0.65rem] tracking-normal text-amber">
+          <output htmlFor="autoplay-speed" className="text-[0.75rem] tracking-normal text-amber">
             {playbackRate}×
           </output>
         </span>
@@ -350,7 +350,7 @@ export default function AutoPlay() {
           className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-paper/20"
           style={{ accentColor: "var(--color-amber)" }}
         />
-        <span className="flex justify-between font-mono text-[0.5rem] leading-none tabular-nums text-paper/35" aria-hidden="true">
+        <span className="flex justify-between font-mono text-[0.62rem] leading-tight tabular-nums text-paper/35" aria-hidden="true">
           <span>{cfg.minPlaybackRate}×</span>
           <span>{cfg.maxPlaybackRate}×</span>
         </span>

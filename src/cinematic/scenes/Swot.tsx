@@ -89,7 +89,7 @@ export default function Swot() {
           </p>
         </div>
 
-        <div className="mt-10 flex items-center justify-between px-2 font-mono text-[0.62rem] uppercase tracking-[0.2em] text-mute md:hidden">
+        <div className="mt-10 flex items-center justify-between px-2 font-mono text-[0.72rem] uppercase tracking-[0.16em] text-mute md:hidden">
           <span>Inside me</span>
           <span>Around me</span>
         </div>
@@ -158,7 +158,7 @@ export default function Swot() {
             <div className="sw-node grid h-16 w-16 place-items-center rounded-full border border-paper/50 bg-ink font-display text-lg italic">me</div>
           </div>
         </div>
-        <div className="mt-3 hidden justify-between px-2 font-mono text-[0.62rem] uppercase tracking-[0.2em] text-mute md:flex">
+        <div className="mt-3 hidden justify-between px-2 font-mono text-[0.72rem] uppercase tracking-[0.16em] text-mute md:flex">
           <span>Helps me ← → Holds me back</span>
           <span>Top: inside me · Bottom: around me</span>
         </div>

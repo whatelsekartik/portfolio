@@ -56,8 +56,9 @@ body:has(.cinematic-view) { background: var(--color-ink); overflow-x: clip; }
 /* ---------- type helpers ---------- */
 .eyebrow {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.22em;
+  font-size: clamp(0.78rem, 0.9vw, 0.88rem);
+  line-height: 1.55;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--color-mute);
 }
