@@ -1,5 +1,4 @@
 import { gsap, reduced, useScene } from "../lib/gsap";
-import { education, socials } from "../../data/portfolioData";
 import Particles from "../components/Particles";
 
 // the journey as a constellation — one small glyph per earlier scene
@@ -97,19 +96,10 @@ export default function Finale() {
         <div className="layer flex items-end justify-center px-6 pb-[11svh] text-center md:pb-[9svh]">
           <div className="f-card flex max-w-xl flex-col items-center">
             <p className="font-display text-[clamp(2rem,5vw,4rem)] leading-none">Kartik Gaikwad</p>
-            <p className="eyebrow mt-3 !text-paper/80">B.Tech Information Technology · PCCOE</p>
-            <p className="eyebrow mt-2 !text-paper/55">Also studying Applied AI &amp; Data Science</p>
+            <p className="eyebrow mt-3 !text-paper/80">B.Tech IT · PCCOE · Applied AI &amp; Data Science</p>
             <p className="mt-5 text-[clamp(0.95rem,1.4vw,1.15rem)] font-light leading-relaxed text-paper/80">
               Thank you for taking the time to get to know me. This is a work in progress — and so am I.
             </p>
-            <div className="mt-5 flex flex-wrap justify-center gap-5 font-mono text-[0.62rem] uppercase tracking-[0.16em]">
-              <a className="text-amber transition-colors hover:text-paper" href={`mailto:${socials.email}`}>Email me ↗</a>
-              <a className="text-paper/70 transition-colors hover:text-teal" href={socials.github} target="_blank" rel="noreferrer">GitHub ↗</a>
-              <a className="text-paper/70 transition-colors hover:text-teal" href={socials.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>
-            </div>
-            <ul className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 font-mono text-[0.52rem] uppercase tracking-wider text-paper/45" aria-label="Academic highlights">
-              {education.achievements.slice(0, 3).map((achievement) => <li key={achievement}>{achievement}</li>)}
-            </ul>
             <button
               onClick={() => window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" })}
               className="group mt-6 inline-flex items-center gap-3 rounded-full border border-paper/30 py-2 pl-5 pr-2 font-mono text-[0.7rem] uppercase tracking-[0.18em] transition-colors hover:border-amber hover:text-amber"

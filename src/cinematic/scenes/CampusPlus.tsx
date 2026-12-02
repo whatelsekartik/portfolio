@@ -20,7 +20,7 @@ const steps = [
         Campus<span className="text-amber">+</span>
       </>
     ),
-    p: "A student platform concept: bringing campus information together in one place.",
+    p: "Current builds span Campus+ for student life, SiteMango for local businesses, EcoSwitch for classroom energy, and Civic Issue for community reporting.",
   },
   {
     k: "01 / Announcements",

@@ -11,7 +11,6 @@ import TwoSides from "./scenes/TwoSides";
 import Traits from "./scenes/Traits";
 import Interests from "./scenes/Interests";
 import CampusPlus, { CampusLesson } from "./scenes/CampusPlus";
-import ProjectShelf from "./scenes/ProjectShelf";
 import Rhythm, { HabitAudit } from "./scenes/Rhythm";
 import Swot from "./scenes/Swot";
 import Action from "./scenes/Action";
@@ -56,7 +55,6 @@ export default function CinematicPortfolio({ onReturnToDesktop }: CinematicPortf
         <div id="ch-5">
           <CampusPlus />
           <CampusLesson />
-          <ProjectShelf />
         </div>
         <div id="ch-6">
           <Rhythm />
