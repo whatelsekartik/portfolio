@@ -24,7 +24,12 @@
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-html:has(.cinematic-view) { background: var(--color-ink); scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
+html:has(.cinematic-view) {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+}
 body:has(.cinematic-view) { background: var(--color-ink); overflow-x: clip; }
 .cinematic-view ::selection {
   background: var(--color-amber);
@@ -56,9 +61,8 @@ body:has(.cinematic-view) { background: var(--color-ink); overflow-x: clip; }
 /* ---------- type helpers ---------- */
 .eyebrow {
   font-family: var(--font-mono);
-  font-size: clamp(0.78rem, 0.9vw, 0.88rem);
-  line-height: 1.55;
-  letter-spacing: 0.16em;
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--color-mute);
 }
@@ -250,8 +254,6 @@ body:has(.cinematic-view) { background: var(--color-ink); overflow-x: clip; }
 .split-line {
   left: var(--split);
 }
-.cinematic-view button { cursor: pointer; }
-
 @media (max-width: 767px) {
   .side-b {
     clip-path: inset(var(--split) 0 0 0);

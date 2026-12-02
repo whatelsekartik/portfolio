@@ -40,7 +40,7 @@ export default function Action() {
             ))}
           </span>
         </h2>
-        <div className="mt-10 hidden items-center justify-between font-mono text-[0.72rem] uppercase tracking-[0.16em] text-mute md:mt-16 md:flex">
+        <div className="mt-10 hidden items-center justify-between font-mono text-[0.62rem] uppercase tracking-[0.22em] text-mute md:mt-16 md:flex">
           <span>← Looking back</span>
           <span className="h-px flex-1 mx-6 bg-paper/15" />
           <span className="text-paper/80">Moving forward →</span>
@@ -58,7 +58,7 @@ export default function Action() {
                     </span>
                     <div>
                       <p className="font-display text-2xl leading-none md:text-3xl">{d.name}</p>
-                      <p className="eyebrow mt-2 !text-[0.7rem]">{d.items.join(" · ")}</p>
+                      <p className="eyebrow mt-1 !text-[0.58rem]">{d.items.join(" · ")}</p>
                     </div>
                   </div>
                   <div className="ac-line relative hidden h-px flex-1 md:block" style={{ background: `linear-gradient(90deg, ${d.color}, ${d.color}88)` }}>

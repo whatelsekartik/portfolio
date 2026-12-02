@@ -110,7 +110,9 @@ describe("desktop welcome and navigation", () => {
     const onReturn = vi.fn();
     render(<RecruiterPortfolio onReturnToDesktop={onReturn} />);
     expect(screen.queryByRole("link", { name: /motion view/i })).toBeNull();
-    await user.click(screen.getAllByRole("button", { name: /Interactive desktop/ })[0]);
+    await user.click(screen.getByRole("button", { name: /Index/ }));
+    const chapterIndex = screen.getByRole("dialog", { name: "Chapter index" });
+    await user.click(within(chapterIndex).getByRole("button", { name: /Return to Interactive desktop/ }));
     expect(onReturn).toHaveBeenCalledOnce();
   });
 
