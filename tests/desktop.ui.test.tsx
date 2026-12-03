@@ -234,6 +234,8 @@ describe("Campus+ analytics snapshot", () => {
 
   it("reveals portfolio sections gently as they enter view without pinning the page", () => {
     const { container } = render(<RecruiterPortfolio onReturnToDesktop={() => {}} />);
+    expect(container.querySelector("#rv-hero-title")?.parentElement?.classList.contains("rv-hero")).toBe(true);
+    expect(container.querySelector(".rv-hero-copy #rv-hero-title")).toBeNull();
     expect(container.querySelectorAll("[data-scroll-reveal]").length).toBeGreaterThan(10);
     expect(container.querySelector("[data-scroll-reveal='left']")).toBeTruthy();
     expect(container.querySelector("[data-scroll-reveal='right']")).toBeTruthy();

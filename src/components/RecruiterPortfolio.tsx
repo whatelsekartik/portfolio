@@ -52,7 +52,11 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
     const root = document.querySelector<HTMLElement>(".recruiter-view");
     if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    root.classList.add("rv-scroll-enhanced");
+    root.classList.add("rv-scroll-enhanced", "rv-entry-pending");
+    const entryFrame = window.requestAnimationFrame(() => {
+      root.classList.remove("rv-entry-pending");
+      root.classList.add("rv-entry-ready");
+    });
     const hero = root.querySelector<HTMLElement>(".rv-hero");
     let frame = 0;
     const updateHeroProgress = () => {
@@ -109,8 +113,9 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
       window.removeEventListener("scroll", requestHeroUpdate);
       window.removeEventListener("resize", requestHeroUpdate);
       if (frame) window.cancelAnimationFrame(frame);
+      window.cancelAnimationFrame(entryFrame);
       hero?.style.removeProperty("--hero-progress");
-      root.classList.remove("rv-scroll-enhanced");
+      root.classList.remove("rv-scroll-enhanced", "rv-entry-pending", "rv-entry-ready");
       targets.forEach((target) => target.classList.remove("is-visible"));
     };
   }, []);
@@ -138,7 +143,6 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
         <section className="rv-hero rv-shell" id="top" aria-labelledby="rv-hero-title">
           <div className="rv-hero-copy">
             <p className="rv-eyebrow"><span className="rv-eyebrow-index">00 / PORTFOLIO</span><span className="rv-eyebrow-divider" />{profile.location}</p>
-            <h1 id="rv-hero-title"><span className="rv-hero-first">Kartik</span><span className="rv-hero-last">Gaikwad<span className="rv-period">.</span></span></h1>
             <p className="rv-hero-role">Student developer <i>·</i> independent builder</p>
             <p className="rv-lead">I like turning curious ideas into useful software — from calm web interfaces to campus products and little experiments with electronics.</p>
             <div className="rv-hero-actions">
@@ -151,6 +155,7 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
               <a href={`mailto:${socials.email}`}>Email <span>↗</span></a>
             </div>
           </div>
+          <h1 id="rv-hero-title"><span className="rv-hero-first">Kartik</span><span className="rv-hero-last">Gaikwad<span className="rv-period">.</span></span></h1>
           <aside className="rv-hero-art" aria-label="A visual study of connecting ideas and building systems">
             <div className="rv-art-topline"><span>FIELD NOTES</span><span>PC / 2026</span></div>
             <div className="rv-orbit-art">
