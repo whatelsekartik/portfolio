@@ -30,7 +30,7 @@ function ProjectGlyph({ kind }: { kind: string }) {
       <circle className="rv-glyph-orbit" cx="60" cy="60" r="43" />
       <circle className="rv-glyph-orbit rv-glyph-orbit--inner" cx="60" cy="60" r="27" />
       {kind === "chip" ? (
-        <><rect x="43" y="43" width="34" height="34" rx="4" /><path d="M50 50h20v20H50zM60 31v12m0 34v12M31 60h12m34 0h12M39 39l8 8m26 26 8 8m0-42-8 8m-26 26-8 8" /></>
+        <><rect x="43" y="43" width="34" height="34" /><path d="M50 50h20v20H50zM60 31v12m0 34v12M31 60h12m34 0h12M39 39l8 8m26 26 8 8m0-42-8 8m-26 26-8 8" /></>
       ) : kind === "web" ? (
         <><path d="m44 48-13 12 13 12m32-24 13 12-13 12m-12-31-9 42" /><circle cx="60" cy="60" r="4" /></>
       ) : (
@@ -52,6 +52,21 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
     if (!root || reducedMotion || typeof IntersectionObserver === "undefined") return;
 
     root.classList.add("rv-scroll-enhanced");
+    const hero = root.querySelector<HTMLElement>(".rv-hero");
+    let frame = 0;
+    const updateHeroProgress = () => {
+      frame = 0;
+      if (!hero) return;
+      const progress = Math.max(0, Math.min(1, -hero.getBoundingClientRect().top / Math.max(hero.offsetHeight * 0.82, 1)));
+      hero.style.setProperty("--hero-progress", String(progress));
+    };
+    const requestHeroUpdate = () => {
+      if (!frame) frame = window.requestAnimationFrame(updateHeroProgress);
+    };
+    requestHeroUpdate();
+    window.addEventListener("scroll", requestHeroUpdate, { passive: true });
+    window.addEventListener("resize", requestHeroUpdate);
+
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
@@ -63,6 +78,10 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
     targets.forEach((target) => observer.observe(target));
     return () => {
       observer.disconnect();
+      window.removeEventListener("scroll", requestHeroUpdate);
+      window.removeEventListener("resize", requestHeroUpdate);
+      if (frame) window.cancelAnimationFrame(frame);
+      hero?.style.removeProperty("--hero-progress");
       root.classList.remove("rv-scroll-enhanced");
       targets.forEach((target) => target.classList.remove("is-visible"));
     };
@@ -74,7 +93,7 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
       <div className="rv-atmosphere" aria-hidden="true"><span /><span /><span /></div>
 
       <header className="rv-topbar">
-        <a className="rv-wordmark" href="#top" aria-label={`${profile.name}, home`}><span className="rv-wordmark-mark">K</span><span className="rv-wordmark-dot">.</span></a>
+        <a className="rv-wordmark" href="#top" aria-label={`${profile.name}, home`}>Kartik<span className="rv-wordmark-dot">.</span></a>
         <nav className="rv-nav" aria-label="Main navigation">
           {chapters.slice(1).map((chapter) => (
             <a key={chapter.id} href={`#${chapter.id}`}>
@@ -129,7 +148,16 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
         <section className="rv-section rv-shell rv-about-section" id="about" aria-labelledby="rv-about-title">
           <div className="rv-section-index" data-scroll-reveal="up"><span>01</span><i />A LITTLE CONTEXT</div>
           <div className="rv-about-layout">
-            <h2 className="rv-display" id="rv-about-title" data-scroll-reveal="left">Curious by nature.<br /><em>Builder by practice.</em></h2>
+            <div className="rv-about-intro" data-scroll-reveal="left">
+              <h2 className="rv-display" id="rv-about-title">Curious by nature.<br /><em>Builder by practice.</em></h2>
+              <p className="rv-section-intro">A practical education in making ideas useful.</p>
+              <svg className="rv-about-drawing" viewBox="0 0 360 230" role="img" aria-label="A line drawing connecting an idea, a prototype, and a useful thing">
+                <path d="M38 145H321M80 111V179M180 79V179M280 111V179" />
+                <path className="rv-drawing-connector" d="M80 145 180 79l100 66" />
+                <circle cx="80" cy="145" r="8" /><circle cx="180" cy="79" r="8" /><circle cx="280" cy="145" r="8" />
+                <text x="80" y="207">IDEA</text><text x="180" y="207">BUILD</text><text x="280" y="207">REFINE</text>
+              </svg>
+            </div>
             <div className="rv-about-copy" data-scroll-reveal="right">
               <p>I'm studying Information Technology at PCCOE. Most of my experience so far comes from independent projects rather than formal industry roles.</p>
               <p>I like working across the whole shape of a project: figuring out what it should do, building the interface, connecting the data and checking the details that make it usable.</p>
@@ -246,10 +274,13 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
         </section>
       </div>
 
-      <footer className="rv-footer rv-shell">
-        <a className="rv-wordmark" href="#top" aria-label="Back to top"><span className="rv-wordmark-mark">K</span><span className="rv-wordmark-dot">.</span></a>
-        <p>{profile.name} <i>·</i> Pune, India <i>·</i> {new Date().getFullYear()}</p>
-        <button type="button" onClick={onReturnToDesktop}>Back to the desktop <span>↗</span></button>
+      <footer className="rv-footer">
+        <div className="rv-footer-strip rv-shell">
+          <a className="rv-wordmark" href="#top" aria-label="Back to top">Kartik<span>.</span></a>
+          <p>{profile.name} <i>·</i> Pune, India <i>·</i> {new Date().getFullYear()}</p>
+          <button type="button" onClick={onReturnToDesktop}>Back to the desktop <span>↗</span></button>
+        </div>
+        <div className="rv-footer-wordmark" aria-hidden="true">Kartik Gaikwad</div>
       </footer>
     </main>
   );
