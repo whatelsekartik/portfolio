@@ -5,6 +5,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import userEvent from "@testing-library/user-event";
 import Desktop from "../src/components/Desktop";
 import RecruiterPortfolio from "../src/components/RecruiterPortfolio";
+import { APPS } from "../src/apps/appDefs";
+import { FileIcon } from "../src/components/Icons";
 import ProjectDetailApp from "../src/apps/ProjectDetailApp";
 import { SystemProvider } from "../src/context/SystemContext";
 import { ToastProvider } from "../src/context/ToastContext";
@@ -30,7 +32,24 @@ beforeEach(() => {
   HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
   HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
 });
-afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe("desktop icons", () => {
+  it("gives Education its own graduation icon and exposes animated SVG parts", () => {
+    expect(APPS.education.icon).toBe("education");
+    expect(APPS.contributions.icon).toBe("globe");
+    const { container } = render(<><FileIcon kind={APPS.education.icon} /><FileIcon kind="trash" /><FileIcon kind="folder" /><FileIcon kind="phone" /></>);
+    expect(container.querySelector("svg.icon-education .icon-education-cap")).toBeTruthy();
+    expect(container.querySelector("svg.icon-trash .icon-trash-lid")).toBeTruthy();
+    expect(container.querySelector("svg.icon-trash .icon-trash-paper")).toBeTruthy();
+    expect(container.querySelector("svg.icon-folder .icon-folder-front")).toBeTruthy();
+    expect(container.querySelector("svg.icon-folder .icon-folder-pages")).toBeTruthy();
+    expect(container.querySelector("svg.icon-phone .icon-phone-receiver")).toBeTruthy();
+  });
+});
 
 describe("desktop welcome and navigation", () => {
   it("shows a first-visit guide, opens a shortcut, and persists dismissal", async () => {
@@ -129,7 +148,7 @@ describe("certificate wall", () => {
     }));
     expect(selectCertificates(items, "events", "newest")).toHaveLength(12);
     expect(selectCertificates(items, "workshops", "newest")).toHaveLength(1);
-    expect(selectCertificates(items, "achievements", "newest").map((item) => item.filename)).toEqual(["certificate6.webp"]);
+    expect(selectCertificates(items, "achievements", "newest").map((item) => item.filename)).toEqual(["certificate15.webp", "certificate6.webp"]);
     expect(selectCertificates(items, "all", "newest")[0].filename).toBe("certificate13.webp");
     expect(selectCertificates(items, "all", "archive")[0].filename).toBe("certificate1.webp");
     expect(items[0].filename).toBe("certificate1.webp");
@@ -144,6 +163,7 @@ describe("certificate wall", () => {
     expect(CERTIFICATE_DETAILS["certificate13.webp"]).toMatchObject({ title: "Orbix · 48-Hour Global Open Innovation Hackathon", issuer: "Makers Need More", date: "21–23 Nov 2026", sortDate: "2026-11-23", category: "events", outcome: "Participation" });
     expect(CERTIFICATE_DETAILS["certificate14.webp"]).toMatchObject({ title: "CodeHack India · National-Level Hackathon", issuer: "WeCodeCoders", category: "events", outcome: "Participation" });
     expect(CERTIFICATE_DETAILS["certificate14.webp"].sortDate).toBeUndefined();
+    expect(CERTIFICATE_DETAILS["certificate15.webp"]).toMatchObject({ title: "Orbix · 48-Hour Global Open Innovation Hackathon", issuer: "Makers Need More", date: "21–23 Nov 2026", sortDate: "2026-11-23", category: "achievements", outcome: "Finalist · 9th place" });
     expect(selectCertificates(items, "all", "newest").slice(-4).map((item) => item.filename)).toEqual(["certificate10.webp", "certificate11.webp", "certificate12.webp", "certificate14.webp"]);
   });
 
@@ -154,15 +174,20 @@ describe("certificate wall", () => {
     await user.click(within(screen.getByRole("navigation", { name: "Quick launch" })).getByRole("button", { name: "Open Achievements" }));
     await screen.findByRole("heading", { name: /Proof,.*framed/ });
     await user.click(screen.getByRole("button", { name: "Achievements", exact: true }));
-    expect(screen.getByText("Showing 1 of 14")).toBeTruthy();
+    expect(screen.getByText("Showing 2 of 15")).toBeTruthy();
     expect(screen.getByText("Top 50", { exact: true })).toBeTruthy();
+    expect(screen.getByText("Finalist · 9th place", { exact: true })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "View Orbix · 48-Hour Global Open Innovation Hackathon full size" }));
+    const orbixAward = screen.getByRole("dialog", { name: "Orbix · 48-Hour Global Open Innovation Hackathon" });
+    expect(within(orbixAward).getByText("Finalist · 9th place · Makers Need More · 21–23 Nov 2026")).toBeTruthy();
+    await user.click(within(orbixAward).getByRole("button", { name: "Close certificate preview" }));
     await user.click(screen.getByRole("button", { name: "View Code Variant · Top 50 Achievers full size" }));
     const codeVariant = screen.getByRole("dialog", { name: "Code Variant · Top 50 Achievers" });
     const fullImage = within(codeVariant).getByRole("img", { name: /full-size certificate/i });
     expect(within(codeVariant).getByRole("link", { name: /Open image at full resolution/ }).getAttribute("href")).toBe(fullImage.getAttribute("src"));
     await user.click(within(codeVariant).getByRole("button", { name: "Close certificate preview" }));
     await user.click(screen.getByRole("button", { name: "Events", exact: true }));
-    expect(screen.getByText("Showing 12 of 14")).toBeTruthy();
+    expect(screen.getByText("Showing 12 of 15")).toBeTruthy();
     expect(screen.getByText("Code star 30 · National-Level Hackathon")).toBeTruthy();
     expect(screen.getByText("Codex 48 · National-Level Hackathon")).toBeTruthy();
     expect(screen.getByText("Affecio Hacks '26")).toBeTruthy();
@@ -198,21 +223,32 @@ describe("Campus+ analytics snapshot", () => {
   it("shows the captured numbers and cropped chart in the case study without traffic sources", () => {
     render(<ProjectDetailApp payload={{ id: "campus-plus" }} />);
     const section = screen.getByRole("region", { name: /A snapshot of usage/ });
-    expect(within(section).getByText("1,522")).toBeTruthy();
-    expect(within(section).getByText("6,665")).toBeTruthy();
-    expect(within(section).getByText("38%")).toBeTruthy();
-    expect(within(section).getByText(/30-day snapshot.*Nov 21, 2026/)).toBeTruthy();
+    expect(within(section).getByText("2,025")).toBeTruthy();
+    expect(within(section).getByText("7,874")).toBeTruthy();
+    expect(within(section).getByText("46%")).toBeTruthy();
+    expect(within(section).getByText("30-day snapshot")).toBeTruthy();
     expect(within(section).getByText(/not a live counter/i)).toBeTruthy();
     expect(within(section).getByRole("img", { name: /Vercel analytics snapshot/ })).toBeTruthy();
     expect(section.textContent).not.toMatch(/referr?ers|reddit|instagram/i);
   });
 
-  it("includes the same historical metrics in the quick portfolio", () => {
-    render(<RecruiterPortfolio onReturnToDesktop={() => {}} />);
+  it("reveals portfolio sections gently as they enter view without pinning the page", () => {
+    const { container } = render(<RecruiterPortfolio onReturnToDesktop={() => {}} />);
+    expect(container.querySelectorAll("[data-scroll-reveal]").length).toBeGreaterThan(10);
+    expect(container.querySelector("[data-scroll-reveal='left']")).toBeTruthy();
+    expect(container.querySelector("[data-scroll-reveal='right']")).toBeTruthy();
+    expect(container.querySelectorAll(".rv-project[data-scroll-reveal]")).toHaveLength(4);
+    expect(container.querySelector('.rv-nav a[href="#study"]')).toBeTruthy();
+    expect(container.querySelector(".rv-study-stage")).toBeTruthy();
+    expect(container.querySelector(".rv-study-marker")?.getAttribute("cx")).toBe("90");
+    expect(container.querySelector("[data-study-angle]")?.textContent).toBe("180°");
+    expect(container.querySelector(".rv-study-readouts")?.textContent).toContain("θ = 180° + 180°p");
+    expect(container.querySelector(".rv-project-scene")).toBeNull();
+    expect(container.querySelector(".pin-stage")).toBeNull();
     const snapshot = screen.getByLabelText("Campus+ usage snapshot");
-    expect(within(snapshot).getByText("1,522")).toBeTruthy();
-    expect(within(snapshot).getByText("6,665")).toBeTruthy();
-    expect(within(snapshot).getByText("38%")).toBeTruthy();
+    expect(within(snapshot).getByText("2,025")).toBeTruthy();
+    expect(within(snapshot).getByText("7,874")).toBeTruthy();
+    expect(within(snapshot).getByText("46%")).toBeTruthy();
     expect(snapshot.textContent).not.toMatch(/referr?ers|reddit|instagram/i);
   });
 });

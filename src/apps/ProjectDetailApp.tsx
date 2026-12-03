@@ -151,7 +151,7 @@ export default function ProjectDetailApp({ payload }: { payload?: Record<string,
             </dl>
             <figure className="case-analytics-figure">
               <a href={campusAnalyticsImage} target="_blank" rel="noreferrer" aria-label="Open the cropped Campus+ analytics snapshot in a new tab">
-                <img src={campusAnalyticsImage} alt="Vercel analytics snapshot showing visitors, page views, bounce rate and a page-view chart for the selected 30-day period" loading="lazy" decoding="async" />
+                <img src={campusAnalyticsImage} alt="Vercel analytics snapshot showing visitors, page views, bounce rate and a visitor chart for the selected 30-day period" loading="lazy" decoding="async" />
               </a>
               <figcaption>Vercel Analytics · selected 30-day period · open image to enlarge ↗</figcaption>
             </figure>
