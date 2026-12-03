@@ -341,11 +341,11 @@ html.recruiter-mode, body.recruiter-mode { background: var(--rv-ground, #e7e3da)
 .rv-flow-copy--wide { margin-left: clamp(5px, 1.2vw, 20px); }
 .rv-flow-copy--accent { color: var(--rv-pigment); font-style: italic; }
 .rv-flow-mark { display: block; flex: 0 0 auto; overflow: visible; fill: none; stroke: var(--rv-ink-secondary); stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter; }
-.rv-flow-bottle { width: .65em; height: 1em; }
-.rv-flow-spark { width: .68em; height: .68em; stroke: var(--rv-pigment); stroke-width: 1.3; }
-.rv-flow-ripple { width: 1.1em; height: .65em; }
-.rv-flow-drop { width: .58em; height: .8em; stroke: var(--rv-pigment); }
-.rv-flow-link { width: 1em; height: .64em; }
+.rv-flow-idea { width: .7em; height: .7em; stroke: var(--rv-pigment); }
+.rv-flow-interface { width: .7em; height: .7em; }
+.rv-flow-campus { width: .95em; height: .58em; }
+.rv-flow-circuit { width: .62em; height: .8em; stroke: var(--rv-pigment); }
+.rv-flow-process { width: .88em; height: .62em; }
 @media (max-width: 700px) {
   .rv-flow-viewport { height: clamp(230px, 36vh, 320px); }
   .rv-flow-track { gap: 16px; padding-inline: 22px; font-size: clamp(48px, 11.5vw, 76px); }

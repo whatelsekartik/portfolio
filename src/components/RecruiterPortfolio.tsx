@@ -196,31 +196,34 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
 
         <section className="rv-flow-section" id="flow" aria-label="Horizontal sentence flow">
           <div className="rv-flow-viewport">
-            <div className="rv-flow-track" role="text" aria-label="In every bottle, discover the undeniable Real Magic of sharing pure Refreshment that brings us Together">
-              <span className="rv-flow-copy">In every bottle,</span>
-              <svg className="rv-flow-mark rv-flow-bottle" viewBox="0 0 72 108" aria-hidden="true">
-                <path d="M28 6h16v18l8 10v57a9 9 0 0 1-9 9H29a9 9 0 0 1-9-9V34l8-10zM28 24h16M21 56c10 7 20-7 30 0" />
+            <div className="rv-flow-track" role="text" aria-label="I turn curious ideas into thoughtful web experiences, campus products, and small electronics experiments — learning by building, refining, and making useful software.">
+              <span className="rv-flow-copy">I turn curious ideas</span>
+              <svg className="rv-flow-mark rv-flow-idea" viewBox="0 0 84 84" aria-hidden="true">
+                <path d="M42 7v12M35 15a21 21 0 1 0 14 0M27 27a21 21 0 0 1 30 30M57 27a21 21 0 0 0-30 30M42 34a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z" />
+                <path d="M42 1v8M9 42h8M67 42h8M18 18l6 6M60 60l6 6" />
               </svg>
-              <span className="rv-flow-copy rv-flow-copy--wide"> discover the undeniable</span>
-              <svg className="rv-flow-mark rv-flow-spark" viewBox="0 0 90 90" aria-hidden="true">
-                <path d="M45 5c4 22 12 30 40 40-28 4-36 12-40 40C41 57 33 49 5 45 33 41 41 33 45 5Z" />
-                <path d="M73 8v18M64 17h18M13 63v15M5.5 70.5h15" />
+              <span className="rv-flow-copy rv-flow-copy--wide"> into thoughtful web experiences,</span>
+              <svg className="rv-flow-mark rv-flow-interface" viewBox="0 0 90 90" aria-hidden="true">
+                <rect x="14" y="14" width="62" height="62" />
+                <path d="M14 29h62M27 14v15M25 42h40M25 53h31M25 64h22" />
               </svg>
-              <span className="rv-flow-copy rv-flow-copy--accent"> Real Magic</span>
-              <svg className="rv-flow-mark rv-flow-ripple" viewBox="0 0 112 64" aria-hidden="true">
-                <path d="M4 32c13-19 27-19 40 0s27 19 40 0 18-19 24-10M4 48c13-19 27-19 40 0s27 19 40 0 18-19 24-10" />
+              <span className="rv-flow-copy rv-flow-copy--accent"> campus products,</span>
+              <svg className="rv-flow-mark rv-flow-campus" viewBox="0 0 112 64" aria-hidden="true">
+                <path d="M8 32h25l13-18 20 36 14-18h24M8 48h17M87 48h17" />
+                <circle cx="8" cy="32" r="4" /><circle cx="104" cy="32" r="4" />
               </svg>
-              <span className="rv-flow-copy"> of sharing pure</span>
-              <svg className="rv-flow-mark rv-flow-drop" viewBox="0 0 70 90" aria-hidden="true">
-                <path d="M35 5C25 23 9 39 9 55a26 26 0 0 0 52 0C61 39 45 23 35 5Z" />
-                <path d="M22 58c1 8 5 13 13 15" />
+              <span className="rv-flow-copy"> and small electronics experiments</span>
+              <svg className="rv-flow-mark rv-flow-circuit" viewBox="0 0 70 90" aria-hidden="true">
+                <path d="M8 45h17l10-21 16 42 11-21h8" />
+                <circle cx="8" cy="45" r="4" /><circle cx="70" cy="45" r="4" />
               </svg>
-              <span className="rv-flow-copy rv-flow-copy--accent"> Refreshment</span>
-              <svg className="rv-flow-mark rv-flow-link" viewBox="0 0 106 70" aria-hidden="true">
-                <path d="M7 35c14-22 29-22 46 0s32 22 46 0M7 49c14-22 29-22 46 0s32 22 46 0" />
-                <circle cx="7" cy="35" r="4" /><circle cx="99" cy="35" r="4" />
+              <span className="rv-flow-copy rv-flow-copy--wide"> — learning by building,</span>
+              <svg className="rv-flow-mark rv-flow-process" viewBox="0 0 100 70" aria-hidden="true">
+                <path d="M16 35a21 21 0 0 1 37-14l7 8M60 29l1-11M60 29l-11 1M84 35a21 21 0 0 1-37 14l-7-8M40 41l-1 11M40 41l11-1" />
+                <circle cx="16" cy="35" r="4" /><circle cx="84" cy="35" r="4" />
               </svg>
-              <span className="rv-flow-copy rv-flow-copy--wide"> that brings us Together</span>
+              <span className="rv-flow-copy"> refining, and making</span>
+              <span className="rv-flow-copy rv-flow-copy--accent"> useful software.</span>
             </div>
           </div>
         </section>

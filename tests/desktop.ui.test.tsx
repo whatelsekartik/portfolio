@@ -240,9 +240,9 @@ describe("Campus+ analytics snapshot", () => {
     expect(container.querySelectorAll(".rv-project[data-scroll-reveal]")).toHaveLength(4);
     expect(container.querySelector('.rv-nav a[href="#flow"]')).toBeTruthy();
     const flowTrack = container.querySelector(".rv-flow-track");
-    expect(flowTrack?.getAttribute("aria-label")).toBe("In every bottle, discover the undeniable Real Magic of sharing pure Refreshment that brings us Together");
+    expect(flowTrack?.getAttribute("aria-label")).toBe("I turn curious ideas into thoughtful web experiences, campus products, and small electronics experiments — learning by building, refining, and making useful software.");
     expect(flowTrack?.querySelectorAll("svg")).toHaveLength(5);
-    expect(flowTrack?.children).toHaveLength(11);
+    expect(flowTrack?.children).toHaveLength(12);
     expect(container.querySelector(".rv-project-scene")).toBeNull();
     expect(container.querySelector(".pin-stage")).toBeNull();
     const snapshot = screen.getByLabelText("Campus+ usage snapshot");
