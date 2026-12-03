@@ -8,7 +8,7 @@ import { profile } from "./data/portfolioData";
 import { useBootAssets } from "./utils/useBootAssets";
 import { ToastProvider } from "./context/ToastContext";
 
-const RecruiterPortfolio = lazy(() => import("./cinematic/CinematicPortfolio"));
+const RecruiterPortfolio = lazy(() => import("./components/RecruiterPortfolio"));
 
 export default function App() {
   const [booted, setBooted] = useState(false);
@@ -58,7 +58,7 @@ export default function App() {
       <Analytics />
       {recruiterView ? (
         <div className="min-h-screen w-full">
-          <Suspense fallback={<div className="min-h-screen bg-[#f6f4ee]" aria-label="Loading portfolio" />}>
+          <Suspense fallback={<div className="min-h-screen bg-[#07090d]" aria-label="Loading portfolio" />}>
             <RecruiterPortfolio onReturnToDesktop={() => changeView("desktop")} />
           </Suspense>
         </div>

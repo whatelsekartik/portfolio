@@ -5,7 +5,6 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import userEvent from "@testing-library/user-event";
 import Desktop from "../src/components/Desktop";
 import RecruiterPortfolio from "../src/components/RecruiterPortfolio";
-import { gsap, ScrollTrigger } from "../src/cinematic/lib/gsap";
 import { APPS } from "../src/apps/appDefs";
 import { FileIcon } from "../src/components/Icons";
 import ProjectDetailApp from "../src/apps/ProjectDetailApp";
@@ -29,36 +28,12 @@ beforeEach(() => {
     media: query, addEventListener: vi.fn(), removeEventListener: vi.fn(),
     addListener: vi.fn(), removeListener: vi.fn(), dispatchEvent: vi.fn(),
   }));
-  const raf = (callback: FrameRequestCallback) => setTimeout(() => callback(Date.now()), 0) as unknown as number;
-  const caf = (id: number) => clearTimeout(id);
-  ScrollTrigger.enable();
-  window.requestAnimationFrame = globalThis.requestAnimationFrame = raf;
-  window.cancelAnimationFrame = globalThis.cancelAnimationFrame = caf;
-  Object.defineProperty(SVGElement.prototype, "getTotalLength", { configurable: true, value: () => 1000 });
-  Object.defineProperty(SVGElement.prototype, "getPointAtLength", { configurable: true, value: () => ({ x: 120, y: 90 }) });
-  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null as never);
-  globalThis.IntersectionObserver = class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-    takeRecords() { return []; }
-    root = null;
-    rootMargin = "0px";
-    thresholds = [0];
-  };
-  globalThis.ResizeObserver = class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  };
+  window.requestAnimationFrame = (callback) => window.setTimeout(() => callback(Date.now()), 0);
   HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
   HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
 });
 afterEach(() => {
   cleanup();
-  ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-  ScrollTrigger.disable();
-  gsap.ticker.sleep();
   vi.restoreAllMocks();
 });
 
@@ -110,9 +85,7 @@ describe("desktop welcome and navigation", () => {
     const onReturn = vi.fn();
     render(<RecruiterPortfolio onReturnToDesktop={onReturn} />);
     expect(screen.queryByRole("link", { name: /motion view/i })).toBeNull();
-    await user.click(screen.getByRole("button", { name: /Index/ }));
-    const chapterIndex = screen.getByRole("dialog", { name: "Chapter index" });
-    await user.click(within(chapterIndex).getByRole("button", { name: /Return to Interactive desktop/ }));
+    await user.click(screen.getAllByRole("button", { name: /Interactive desktop/ })[0]);
     expect(onReturn).toHaveBeenCalledOnce();
   });
 
@@ -253,14 +226,14 @@ describe("Campus+ analytics snapshot", () => {
     expect(section.textContent).not.toMatch(/referr?ers|reddit|instagram/i);
   });
 
-  it("uses the reference's complete cinematic scroll chapter design", () => {
+  it("includes historical metrics in the quick portfolio without immersive scroll choreography", () => {
     const { container } = render(<RecruiterPortfolio onReturnToDesktop={() => {}} />);
-    expect(container.querySelector(".cinematic-view")).toBeTruthy();
-    expect(container.querySelectorAll(".pin-stage").length).toBeGreaterThanOrEqual(7);
-    expect(container.querySelectorAll("main > div[id^='ch-']")).toHaveLength(11);
-    expect(container.querySelector(".grain")).toBeTruthy();
-    expect(container.querySelector(".vignette")).toBeTruthy();
-    expect(container.textContent).toContain("Campus+");
-    expect(container.textContent).toContain("Kartik Gaikwad");
+    expect(container.querySelector(".rv-progress")).toBeNull();
+    expect(container.querySelector(".rv-reveal")).toBeNull();
+    const snapshot = screen.getByLabelText("Campus+ usage snapshot");
+    expect(within(snapshot).getByText("1,522")).toBeTruthy();
+    expect(within(snapshot).getByText("6,665")).toBeTruthy();
+    expect(within(snapshot).getByText("38%")).toBeTruthy();
+    expect(snapshot.textContent).not.toMatch(/referr?ers|reddit|instagram/i);
   });
 });
