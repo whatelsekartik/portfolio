@@ -18,6 +18,25 @@
   user-select: text;
 }
 .recruiter-view *, .recruiter-view *::before, .recruiter-view *::after { box-sizing: border-box; }
+/* The bubble index dialog is portalled to <body>, outside .recruiter-view,
+   so it carries its own copy of the recruiter tokens. */
+.rv-bubble-overlay {
+  --rv-ground: #e7e3da;
+  --rv-ground-secondary: #dcd7cb;
+  --rv-ink: #1a1917;
+  --rv-ink-secondary: #4a4741;
+  --rv-muted: #6e6a61;
+  --rv-pigment: #9b3418;
+  --rv-line: rgba(26, 25, 23, .16);
+  --rv-mono: "Azeret Mono", "Space Mono", ui-monospace, monospace;
+  font-family: var(--rv-mono);
+  -webkit-font-smoothing: antialiased;
+}
+.rv-bubble-overlay *, .rv-bubble-overlay *::before, .rv-bubble-overlay *::after { box-sizing: border-box; }
+.rv-bubble-overlay a { color: inherit; text-decoration: none; }
+.rv-bubble-overlay a:focus-visible, .rv-bubble-overlay button:focus-visible { outline: 1px solid var(--rv-pigment); outline-offset: 4px; }
+.rv-bubble-overlay ::selection { color: var(--rv-ground); background: var(--rv-pigment); }
+
 .recruiter-view a { color: inherit; text-decoration: none; }
 .recruiter-view button { font: inherit; }
 .recruiter-view a:focus-visible, .recruiter-view button:focus-visible, .recruiter-view summary:focus-visible { outline: 1px solid var(--rv-pigment); outline-offset: 4px; }
@@ -91,8 +110,14 @@ html.recruiter-mode, body.recruiter-mode { background: var(--rv-ground, #e7e3da)
   padding: 0;
   background: transparent;
   color: var(--rv-ink);
+  font-family: var(--rv-mono);
+  -webkit-font-smoothing: antialiased;
   overflow: hidden;
 }
+.rv-bubble-overlay *, .rv-bubble-overlay *::before, .rv-bubble-overlay *::after { box-sizing: border-box; }
+.rv-bubble-overlay a { color: inherit; text-decoration: none; }
+.rv-bubble-overlay a:focus-visible, .rv-bubble-overlay button:focus-visible { outline: 1px solid var(--rv-pigment); outline-offset: 4px; }
+.rv-bubble-overlay ::selection { color: var(--rv-ground); background: var(--rv-pigment); }
 .rv-bubble-overlay[open] { animation: rv-overlay-in 260ms ease both; }
 .rv-bubble-overlay::backdrop {
   background: rgba(26, 25, 23, .52);
@@ -359,7 +384,7 @@ html.recruiter-mode, body.recruiter-mode { background: var(--rv-ground, #e7e3da)
   .rv-topbar { grid-template-columns: auto 1fr auto; gap: 18px; padding-inline: 26px; }
   .rv-hero.rv-shell { padding-inline: 34px; }
   .rv-hero-copy { left: 34px; width: 42%; }
-  .rv-hero h1 { right: 34px; width: 60%; font-size: clamp(74px, 16.5vw, 190px); }
+  .rv-hero h1 { inset: 12% 34px 8% auto; width: 60%; font-size: clamp(74px, 16.5vw, 190px); }
   .rv-hero-art { right: 17%; width: 29vw; }
   .rv-project { grid-template-columns: 70px minmax(0,1fr) minmax(165px,.42fr); gap: 18px; }
   .rv-project-visual { width: 62px; }
