@@ -226,10 +226,14 @@ describe("Campus+ analytics snapshot", () => {
     expect(section.textContent).not.toMatch(/referr?ers|reddit|instagram/i);
   });
 
-  it("includes historical metrics in the quick portfolio without immersive scroll choreography", () => {
+  it("reveals portfolio sections gently as they enter view without pinning the page", () => {
     const { container } = render(<RecruiterPortfolio onReturnToDesktop={() => {}} />);
-    expect(container.querySelector(".rv-progress")).toBeNull();
-    expect(container.querySelector(".rv-reveal")).toBeNull();
+    expect(container.querySelectorAll("[data-scroll-reveal]").length).toBeGreaterThan(10);
+    expect(container.querySelector("[data-scroll-reveal='left']")).toBeTruthy();
+    expect(container.querySelector("[data-scroll-reveal='right']")).toBeTruthy();
+    expect(container.querySelectorAll(".rv-project[data-scroll-reveal]")).toHaveLength(4);
+    expect(container.querySelector(".rv-project-scene")).toBeNull();
+    expect(container.querySelector(".pin-stage")).toBeNull();
     const snapshot = screen.getByLabelText("Campus+ usage snapshot");
     expect(within(snapshot).getByText("1,522")).toBeTruthy();
     expect(within(snapshot).getByText("6,665")).toBeTruthy();

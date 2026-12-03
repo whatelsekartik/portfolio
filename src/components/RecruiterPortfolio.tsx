@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { education, profile, projects, resume, skillGroups, socials } from "../data/portfolioData";
 import { projectCaseStudies } from "../data/projectCaseStudies";
 import { campusAnalytics } from "../data/campusAnalytics";
@@ -43,6 +43,29 @@ function ProjectGlyph({ kind }: { kind: string }) {
 export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortfolioProps) {
   useEffect(() => {
     document.title = `${profile.name} — Portfolio`;
+  }, []);
+
+  useLayoutEffect(() => {
+    const root = document.querySelector<HTMLElement>(".recruiter-view");
+    const targets = [...document.querySelectorAll<HTMLElement>(".recruiter-view [data-scroll-reveal]")];
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!root || reducedMotion || typeof IntersectionObserver === "undefined") return;
+
+    root.classList.add("rv-scroll-enhanced");
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+
+    targets.forEach((target) => observer.observe(target));
+    return () => {
+      observer.disconnect();
+      root.classList.remove("rv-scroll-enhanced");
+      targets.forEach((target) => target.classList.remove("is-visible"));
+    };
   }, []);
 
   return (
@@ -104,10 +127,10 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
         </section>
 
         <section className="rv-section rv-shell rv-about-section" id="about" aria-labelledby="rv-about-title">
-          <div className="rv-section-index"><span>01</span><i />A LITTLE CONTEXT</div>
+          <div className="rv-section-index" data-scroll-reveal="up"><span>01</span><i />A LITTLE CONTEXT</div>
           <div className="rv-about-layout">
-            <h2 className="rv-display" id="rv-about-title">Curious by nature.<br /><em>Builder by practice.</em></h2>
-            <div className="rv-about-copy">
+            <h2 className="rv-display" id="rv-about-title" data-scroll-reveal="left">Curious by nature.<br /><em>Builder by practice.</em></h2>
+            <div className="rv-about-copy" data-scroll-reveal="right">
               <p>I'm studying Information Technology at PCCOE. Most of my experience so far comes from independent projects rather than formal industry roles.</p>
               <p>I like working across the whole shape of a project: figuring out what it should do, building the interface, connecting the data and checking the details that make it usable.</p>
               <div className="rv-about-facts"><span>Currently learning</span><strong>Software · product · electronics</strong></div>
@@ -116,7 +139,7 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
         </section>
 
         <section className="rv-section rv-shell rv-work-section" id="work" aria-labelledby="rv-work-title">
-          <div className="rv-section-heading">
+          <div className="rv-section-heading" data-scroll-reveal="up">
             <div><div className="rv-section-index"><span>02</span><i />SELECTED PROJECTS</div><h2 className="rv-display" id="rv-work-title">Things in progress<br /><em>and out in the world.</em></h2></div>
             <p className="rv-section-intro">A mix of software, web work and hardware ideas. Each project includes a straight answer about what’s built and what’s still being tested.</p>
           </div>
@@ -124,7 +147,7 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
             {projects.map((project, index) => {
               const study = projectCaseStudies[project.id];
               return (
-                <article className={`rv-project rv-project--${project.kind}`} id={`project-${project.id}`} key={project.id}>
+                <article className={`rv-project rv-project--${project.kind} rv-scroll-delay-${Math.min(index, 3)}`} data-scroll-reveal="up" id={`project-${project.id}`} key={project.id}>
                   <div className="rv-project-visual">
                     <span className="rv-project-number">{String(index + 1).padStart(2, "0")}</span>
                     <ProjectGlyph kind={project.kind} />
@@ -165,13 +188,13 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
         </section>
 
         <section className="rv-section rv-shell rv-toolkit-section" id="toolkit" aria-labelledby="rv-toolkit-title">
-          <div className="rv-section-heading">
+          <div className="rv-section-heading" data-scroll-reveal="up">
             <div><div className="rv-section-index"><span>03</span><i />THE TOOLKIT</div><h2 className="rv-display" id="rv-toolkit-title">Tools for turning<br /><em>thought into form.</em></h2></div>
             <p className="rv-section-intro">A practical list, grouped by where I use them. No percentage bars or self-rated proficiency scores.</p>
           </div>
           <div className="rv-skill-grid">
             {skillGroups.map((group, index) => (
-              <article className="rv-skill-group" key={group.name}>
+              <article className={`rv-skill-group rv-scroll-delay-${Math.min(index, 3)}`} data-scroll-reveal="up" key={group.name}>
                 <span className="rv-skill-number">0{index + 1}</span>
                 <h3>{group.name}</h3>
                 <ul>{group.items.map((skill) => <li key={skill.name}>{skill.name}<span aria-hidden="true">↗</span></li>)}</ul>
@@ -181,11 +204,11 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
         </section>
 
         <section className="rv-section rv-shell rv-education-section" id="education" aria-labelledby="rv-education-title">
-          <div className="rv-section-heading">
+          <div className="rv-section-heading" data-scroll-reveal="up">
             <div><div className="rv-section-index"><span>04</span><i />LEARNING IN MOTION</div><h2 className="rv-display" id="rv-education-title">Foundations for<br /><em>what comes next.</em></h2></div>
           </div>
           <div className="rv-education-grid">
-            <div className="rv-education-column">
+            <div className="rv-education-column" data-scroll-reveal="left">
               <h3><span>01</span> Current</h3>
               {education.current.map((item) => (
                 <article className="rv-education-entry" key={item.degree + item.program}>
@@ -194,7 +217,7 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
                 </article>
               ))}
             </div>
-            <div className="rv-education-column">
+            <div className="rv-education-column" data-scroll-reveal="right">
               <h3><span>02</span> Previous</h3>
               {education.schools.map((school) => (
                 <article className="rv-education-entry" key={school.school}>
@@ -204,7 +227,7 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
               ))}
             </div>
           </div>
-          <div className="rv-academic-notes">
+          <div className="rv-academic-notes" data-scroll-reveal="up">
             <h3>Academic highlights <span>— a few milestones</span></h3>
             <ul>{education.achievements.map((achievement) => <li key={achievement}>{achievement}</li>)}</ul>
           </div>
@@ -212,7 +235,7 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
 
         <section className="rv-contact" id="contact" aria-labelledby="rv-contact-title">
           <div className="rv-contact-ornament" aria-hidden="true"><span /><span /><span /></div>
-          <div className="rv-shell rv-contact-inner">
+          <div className="rv-shell rv-contact-inner" data-scroll-reveal="up">
             <div><div className="rv-section-index"><span>05</span><i />THE NEXT CHAPTER</div><h2 id="rv-contact-title">Let's make<br /><em>something useful.</em></h2><p>For opportunities, project enquiries or a good conversation.</p></div>
             <div className="rv-contact-actions">
               <a className="rv-button rv-button-primary" href={`mailto:${socials.email}`}>Start a conversation <span>↗</span></a>
