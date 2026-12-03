@@ -331,3 +331,43 @@ html.recruiter-mode, body.recruiter-mode { background: var(--rv-ground, #e7e3da)
   .rv-project-meta { grid-column: 1; }
   .rv-academic-notes h3 span { display: block; margin-top: 3px; }
 }
+
+/* The pinned scroll study uses one declared geometry and derives its readouts. */
+.rv-study-section { position: relative; height: 185svh; border-top: 1px solid var(--rv-line); border-bottom: 1px solid var(--rv-line); background: var(--rv-ground-secondary); scroll-margin-top: 60px; }
+.rv-study-stage { position: sticky; top: 60px; display: grid; grid-template-columns: minmax(250px, .78fr) minmax(0, 1.22fr); grid-template-rows: 1fr auto; align-items: center; gap: 25px clamp(28px, 5vw, 72px); height: calc(100svh - 60px); padding-top: 34px; padding-bottom: 25px; }
+.rv-study-heading { max-width: 440px; }
+.rv-study-heading .rv-section-index { margin-bottom: 20px; }
+.rv-study-heading .rv-display { font-size: clamp(42px, 5vw, 66px); }
+.rv-study-heading > p { max-width: 390px; margin: 19px 0 0; color: var(--rv-ink-secondary); font: 10px/1.85 var(--rv-mono); }
+.rv-study-plot { display: grid; min-width: 0; place-items: center; }
+.rv-study-plot svg { display: block; width: min(100%, 570px); max-height: 56vh; overflow: visible; }
+.rv-study-axis { fill: none; stroke: rgba(26,25,23,.18); stroke-width: .8; stroke-dasharray: 2 7; }
+.rv-study-arc { fill: none; stroke: var(--rv-ink-secondary); stroke-width: 1; }
+.rv-study-inner-arc { fill: none; stroke: var(--rv-line); stroke-width: .8; stroke-dasharray: 2 6; }
+.rv-study-center { fill: var(--rv-pigment); }
+.rv-study-marker { fill: var(--rv-pigment); stroke: var(--rv-ground-secondary); stroke-width: 3; }
+.rv-study-label { fill: var(--rv-muted); font: 9px var(--rv-mono); letter-spacing: 1px; }
+.rv-study-radius { fill: var(--rv-pigment); }
+.rv-study-readouts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); border-top: 1px solid var(--rv-line); }
+.rv-study-readouts > div { display: flex; min-height: 60px; align-items: center; justify-content: space-between; gap: 14px; border-right: 1px solid var(--rv-line); padding: 11px 18px 9px 0; }
+.rv-study-readouts > div + div { padding-left: 18px; }
+.rv-study-readouts > div:last-child { border-right: 0; }
+.rv-study-readouts span { color: var(--rv-pigment); font: 8px/1.5 var(--rv-mono); letter-spacing: .13em; }
+.rv-study-readouts output, .rv-study-readouts strong { color: var(--rv-ink); font: 400 20px/1.2 "Instrument Serif", Georgia, serif; }
+.rv-study-readouts strong { font-size: 15px; }
+@media (max-width: 700px) {
+  .rv-study-section { height: 175svh; }
+  .rv-study-stage { grid-template-columns: 1fr; grid-template-rows: auto minmax(0,1fr) auto; gap: 10px; height: calc(100svh - 60px); padding-top: 28px; padding-bottom: 18px; }
+  .rv-study-heading { max-width: 520px; }
+  .rv-study-heading .rv-section-index { margin-bottom: 12px; }
+  .rv-study-heading .rv-display { font-size: clamp(37px, 9.5vw, 52px); }
+  .rv-study-heading > p { margin-top: 10px; font-size: 8px; }
+  .rv-study-plot { min-height: 0; }
+  .rv-study-plot svg { width: min(100%, 430px); max-height: 38vh; }
+  .rv-study-readouts { grid-column: 1; }
+  .rv-study-readouts > div { align-items: flex-start; flex-direction: column; justify-content: center; gap: 6px; min-height: 55px; padding-right: 8px; }
+  .rv-study-readouts > div + div { padding-left: 8px; }
+  .rv-study-readouts span { font-size: 7px; letter-spacing: .08em; }
+  .rv-study-readouts output, .rv-study-readouts strong { font-size: 16px; }
+  .rv-study-readouts strong { font-size: 12px; }
+}

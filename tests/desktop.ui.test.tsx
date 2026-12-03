@@ -238,6 +238,11 @@ describe("Campus+ analytics snapshot", () => {
     expect(container.querySelector("[data-scroll-reveal='left']")).toBeTruthy();
     expect(container.querySelector("[data-scroll-reveal='right']")).toBeTruthy();
     expect(container.querySelectorAll(".rv-project[data-scroll-reveal]")).toHaveLength(4);
+    expect(container.querySelector('.rv-nav a[href="#study"]')).toBeTruthy();
+    expect(container.querySelector(".rv-study-stage")).toBeTruthy();
+    expect(container.querySelector(".rv-study-marker")?.getAttribute("cx")).toBe("90");
+    expect(container.querySelector("[data-study-angle]")?.textContent).toBe("180°");
+    expect(container.querySelector(".rv-study-readouts")?.textContent).toContain("θ = 180° + 180°p");
     expect(container.querySelector(".rv-project-scene")).toBeNull();
     expect(container.querySelector(".pin-stage")).toBeNull();
     const snapshot = screen.getByLabelText("Campus+ usage snapshot");

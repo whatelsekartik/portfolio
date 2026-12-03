@@ -11,10 +11,11 @@ interface RecruiterPortfolioProps {
 const chapters = [
   { id: "top", n: "00", label: "Start" },
   { id: "about", n: "01", label: "About" },
-  { id: "work", n: "02", label: "Work" },
-  { id: "toolkit", n: "03", label: "Toolkit" },
-  { id: "education", n: "04", label: "Education" },
-  { id: "contact", n: "05", label: "Contact" },
+  { id: "study", n: "02", label: "Study" },
+  { id: "work", n: "03", label: "Work" },
+  { id: "toolkit", n: "04", label: "Toolkit" },
+  { id: "education", n: "05", label: "Education" },
+  { id: "contact", n: "06", label: "Contact" },
 ];
 
 const projectSummaries: Record<string, string> = {
@@ -53,15 +54,31 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
 
     root.classList.add("rv-scroll-enhanced");
     const hero = root.querySelector<HTMLElement>(".rv-hero");
+    const study = root.querySelector<HTMLElement>(".rv-study-section");
+    const marker = root.querySelector<SVGCircleElement>(".rv-study-marker");
+    const progressOutput = root.querySelector<HTMLOutputElement>("[data-study-progress]");
+    const angleOutput = root.querySelector<HTMLOutputElement>("[data-study-angle]");
     let frame = 0;
-    const updateHeroProgress = () => {
+    const updateScrollBoundScenes = () => {
       frame = 0;
-      if (!hero) return;
-      const progress = Math.max(0, Math.min(1, -hero.getBoundingClientRect().top / Math.max(hero.offsetHeight * 0.82, 1)));
-      hero.style.setProperty("--hero-progress", String(progress));
+      if (hero) {
+        const progress = Math.max(0, Math.min(1, -hero.getBoundingClientRect().top / Math.max(hero.offsetHeight * 0.82, 1)));
+        hero.style.setProperty("--hero-progress", String(progress));
+      }
+      if (!study) return;
+      const travel = Math.max(study.offsetHeight - window.innerHeight, 1);
+      const progress = Math.max(0, Math.min(1, -study.getBoundingClientRect().top / travel));
+      const angle = 180 + 180 * progress;
+      const radians = angle * Math.PI / 180;
+      const x = 250 + 160 * Math.cos(radians);
+      const y = 170 + 160 * Math.sin(radians);
+      marker?.setAttribute("cx", x.toFixed(2));
+      marker?.setAttribute("cy", y.toFixed(2));
+      if (progressOutput) progressOutput.value = `${Math.round(progress * 100)}%`;
+      if (angleOutput) angleOutput.value = `${Math.round(angle)}°`;
     };
     const requestHeroUpdate = () => {
-      if (!frame) frame = window.requestAnimationFrame(updateHeroProgress);
+      if (!frame) frame = window.requestAnimationFrame(updateScrollBoundScenes);
     };
     requestHeroUpdate();
     window.addEventListener("scroll", requestHeroUpdate, { passive: true });
@@ -82,6 +99,10 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
       window.removeEventListener("resize", requestHeroUpdate);
       if (frame) window.cancelAnimationFrame(frame);
       hero?.style.removeProperty("--hero-progress");
+      marker?.setAttribute("cx", "90");
+      marker?.setAttribute("cy", "170");
+      if (progressOutput) progressOutput.value = "0%";
+      if (angleOutput) angleOutput.value = "180°";
       root.classList.remove("rv-scroll-enhanced");
       targets.forEach((target) => target.classList.remove("is-visible"));
     };
@@ -166,9 +187,38 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
           </div>
         </section>
 
+        <section className="rv-study-section" id="study" aria-labelledby="rv-study-title">
+          <div className="rv-study-stage rv-shell">
+            <div className="rv-study-heading" data-scroll-reveal="up">
+              <div className="rv-section-index"><span>02</span><i />A SCROLL MODEL</div>
+              <h2 className="rv-display" id="rv-study-title">A thought moves<br /><em>through a process.</em></h2>
+              <p>One normalized scroll value drives the marker and both readouts. This is a diagram of the interaction, not a project metric.</p>
+            </div>
+            <div className="rv-study-plot" aria-label="A marker follows a semicircular path as the section scrolls">
+              <svg viewBox="0 0 500 340" role="img" aria-labelledby="rv-study-svg-title rv-study-svg-desc">
+                <title id="rv-study-svg-title">Scroll progress plotted on a semicircle</title>
+                <desc id="rv-study-svg-desc">A radius of 160 SVG units. The angle moves from 180 to 360 degrees as scroll progress goes from zero to one.</desc>
+                <path className="rv-study-axis" d="M42 170H458M250 16V324" />
+                <path className="rv-study-arc" d="M90 170 A160 160 0 0 0 410 170" />
+                <path className="rv-study-inner-arc" d="M130 170 A120 120 0 0 1 370 170" />
+                <circle className="rv-study-center" cx="250" cy="170" r="3" />
+                <circle className="rv-study-marker" cx="90" cy="170" r="6" />
+                <text className="rv-study-label" x="90" y="197">START · 180°</text>
+                <text className="rv-study-label" x="410" y="197" textAnchor="end">END · 360°</text>
+                <text className="rv-study-label rv-study-radius" x="260" y="87">R = 160 SVG UNITS</text>
+              </svg>
+            </div>
+            <div className="rv-study-readouts" aria-label="Computed scroll study values">
+              <div><span>SCROLL PROGRESS</span><output data-study-progress>0%</output></div>
+              <div><span>MARKER ANGLE</span><output data-study-angle>180°</output></div>
+              <div><span>MODEL</span><strong>θ = 180° + 180°p</strong></div>
+            </div>
+          </div>
+        </section>
+
         <section className="rv-section rv-shell rv-work-section" id="work" aria-labelledby="rv-work-title">
           <div className="rv-section-heading" data-scroll-reveal="up">
-            <div><div className="rv-section-index"><span>02</span><i />SELECTED PROJECTS</div><h2 className="rv-display" id="rv-work-title">Things in progress<br /><em>and out in the world.</em></h2></div>
+            <div><div className="rv-section-index"><span>03</span><i />SELECTED PROJECTS</div><h2 className="rv-display" id="rv-work-title">Things in progress<br /><em>and out in the world.</em></h2></div>
             <p className="rv-section-intro">A mix of software, web work and hardware ideas. Each project includes a straight answer about what’s built and what’s still being tested.</p>
           </div>
           <div className="rv-project-list">
@@ -217,7 +267,7 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
 
         <section className="rv-section rv-shell rv-toolkit-section" id="toolkit" aria-labelledby="rv-toolkit-title">
           <div className="rv-section-heading" data-scroll-reveal="up">
-            <div><div className="rv-section-index"><span>03</span><i />THE TOOLKIT</div><h2 className="rv-display" id="rv-toolkit-title">Tools for turning<br /><em>thought into form.</em></h2></div>
+            <div><div className="rv-section-index"><span>04</span><i />THE TOOLKIT</div><h2 className="rv-display" id="rv-toolkit-title">Tools for turning<br /><em>thought into form.</em></h2></div>
             <p className="rv-section-intro">A practical list, grouped by where I use them. No percentage bars or self-rated proficiency scores.</p>
           </div>
           <div className="rv-skill-grid">
@@ -233,7 +283,7 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
 
         <section className="rv-section rv-shell rv-education-section" id="education" aria-labelledby="rv-education-title">
           <div className="rv-section-heading" data-scroll-reveal="up">
-            <div><div className="rv-section-index"><span>04</span><i />LEARNING IN MOTION</div><h2 className="rv-display" id="rv-education-title">Foundations for<br /><em>what comes next.</em></h2></div>
+            <div><div className="rv-section-index"><span>05</span><i />LEARNING IN MOTION</div><h2 className="rv-display" id="rv-education-title">Foundations for<br /><em>what comes next.</em></h2></div>
           </div>
           <div className="rv-education-grid">
             <div className="rv-education-column" data-scroll-reveal="left">
@@ -264,7 +314,7 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
         <section className="rv-contact" id="contact" aria-labelledby="rv-contact-title">
           <div className="rv-contact-ornament" aria-hidden="true"><span /><span /><span /></div>
           <div className="rv-shell rv-contact-inner" data-scroll-reveal="up">
-            <div><div className="rv-section-index"><span>05</span><i />THE NEXT CHAPTER</div><h2 id="rv-contact-title">Let's make<br /><em>something useful.</em></h2><p>For opportunities, project enquiries or a good conversation.</p></div>
+            <div><div className="rv-section-index"><span>06</span><i />THE NEXT CHAPTER</div><h2 id="rv-contact-title">Let's make<br /><em>something useful.</em></h2><p>For opportunities, project enquiries or a good conversation.</p></div>
             <div className="rv-contact-actions">
               <a className="rv-button rv-button-primary" href={`mailto:${socials.email}`}>Start a conversation <span>↗</span></a>
               <a href={socials.linkedin} target="_blank" rel="noreferrer">LinkedIn <span>↗</span></a>
