@@ -29,6 +29,7 @@ export const CERTIFICATE_DETAILS: Record<string, CertificateDetails> = {
   "certificate12.webp": { title: "Affecio Hacks '26", issuer: "Affecio", category: "events", outcome: "Participation" },
   "certificate13.webp": { title: "Orbix · 48-Hour Global Open Innovation Hackathon", issuer: "Makers Need More", date: "21–23 Nov 2026", sortDate: "2026-11-23", category: "events", outcome: "Participation" },
   "certificate14.webp": { title: "CodeHack India · National-Level Hackathon", issuer: "WeCodeCoders", category: "events", outcome: "Participation" },
+  "certificate15.webp": { title: "Orbix · 48-Hour Global Open Innovation Hackathon", issuer: "Makers Need More", date: "21–23 Nov 2026", sortDate: "2026-11-23", category: "achievements", outcome: "Finalist · 9th place" },
 };
 
 export function selectCertificates<T extends { filename: string; category: CertificateCategory; sortDate?: string }>(
