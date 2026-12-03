@@ -46,14 +46,129 @@ html.recruiter-mode, body.recruiter-mode { background: var(--rv-ground, #e7e3da)
 }
 .rv-wordmark { display: inline-flex; width: fit-content; align-items: baseline; font: 19px/1 "Instrument Serif", Georgia, serif; letter-spacing: -.015em; }
 .rv-wordmark-dot, .rv-period { color: var(--rv-pigment); }
-.rv-nav { display: flex; align-items: center; justify-content: center; gap: clamp(13px, 2vw, 28px); }
-.rv-nav a { position: relative; display: inline-flex; align-items: center; gap: 6px; color: var(--rv-ink-secondary); font: 10.5px/1.2 var(--rv-mono); letter-spacing: .15em; text-transform: uppercase; }
-.rv-nav a::after { position: absolute; right: 0; bottom: -7px; left: 0; height: 1px; transform: scaleX(0); transform-origin: left; background: var(--rv-pigment); content: ""; transition: transform 220ms ease; }
-.rv-nav a:hover::after, .rv-nav a:focus-visible::after { transform: scaleX(1); }
-.rv-nav a span { color: var(--rv-muted); font-size: 9px; }
+/* The index lives behind a bubble trigger; see RecruiterMenu. */
+.rv-menu-trigger {
+  justify-self: center;
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--rv-line);
+  border-radius: 999px;
+  padding: 5px 15px 5px 13px;
+  background: rgba(247, 243, 235, .55);
+  color: var(--rv-ink);
+  font: 9.5px/1.2 var(--rv-mono) !important;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 200ms ease, background 200ms ease, border-color 200ms ease, transform 220ms cubic-bezier(.2,.7,.2,1);
+}
+.rv-menu-trigger:hover { border-color: var(--rv-ink); background: var(--rv-ink); color: var(--rv-ground); transform: translateY(-1px); }
+.rv-menu-trigger.is-open { border-color: var(--rv-pigment); color: var(--rv-pigment); background: transparent; }
+.rv-menu-lines { display: grid; width: 15px; gap: 4px; }
+.rv-menu-lines i { display: block; height: 1px; background: currentColor; transition: transform 240ms cubic-bezier(.2,.7,.2,1), width 240ms ease; }
+.rv-menu-lines i:last-child { width: 10px; justify-self: end; }
+.rv-menu-trigger:hover .rv-menu-lines i:last-child,
+.rv-menu-trigger.is-open .rv-menu-lines i:last-child { width: 15px; }
+.rv-menu-trigger.is-open .rv-menu-lines i:first-child { transform: translateY(2.5px) rotate(45deg); }
+.rv-menu-trigger.is-open .rv-menu-lines i:last-child { transform: translateY(-2.5px) rotate(-45deg); }
 .rv-mode-link { justify-self: end; display: inline-flex; min-height: 34px; align-items: center; gap: 8px; border: 1px solid var(--rv-ink); border-radius: 0; padding: 6px 10px; background: transparent; color: var(--rv-ink); font: 10px/1.2 var(--rv-mono) !important; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; transition: color 180ms ease, background 180ms ease; }
 .rv-mode-link:hover { background: var(--rv-ink); color: var(--rv-ground); }
 .rv-mode-dot, .rv-status-dot { width: 5px; height: 5px; flex: 0 0 auto; border-radius: 0; background: var(--rv-pigment); box-shadow: none; }
+
+/* Bubble index: a full-bleed sheet of tilted pills over a dimmed page. */
+.rv-bubble-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--rv-ink);
+  overflow: hidden;
+}
+.rv-bubble-overlay[open] { animation: rv-overlay-in 260ms ease both; }
+.rv-bubble-overlay::backdrop {
+  background: rgba(26, 25, 23, .52);
+  backdrop-filter: blur(7px) saturate(.85);
+  -webkit-backdrop-filter: blur(7px) saturate(.85);
+}
+@keyframes rv-overlay-in { from { opacity: 0; } to { opacity: 1; } }
+.rv-bubble-sheet {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(14px, 3vh, 30px);
+  padding: max(18px, 3.4vh) clamp(18px, 4vw, 56px) clamp(20px, 4vh, 44px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--rv-ground);
+  border-bottom: 1px solid var(--rv-line);
+}
+.rv-bubble-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.rv-bubble-kicker { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--rv-muted); font: 10px/1.4 var(--rv-mono); letter-spacing: .18em; text-transform: uppercase; }
+.rv-bubble-kicker i { width: 26px; height: 1px; background: var(--rv-ink); }
+.rv-bubble-close { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--rv-line); border-radius: 999px; padding: 7px 14px; background: transparent; color: var(--rv-ink-secondary); font: 9px/1 var(--rv-mono); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; transition: color 180ms ease, background 180ms ease, border-color 180ms ease; }
+.rv-bubble-close span { font-size: 15px; line-height: 1; }
+.rv-bubble-close:hover { border-color: var(--rv-ink); background: var(--rv-ink); color: var(--rv-ground); }
+.rv-bubble-nav { flex: 1; display: flex; align-items: center; min-height: 0; }
+.rv-bubble-list { display: flex; width: 100%; flex-direction: column; gap: clamp(6px, 1.05vh, 12px); margin: 0; padding: 0; list-style: none; }
+.rv-bubble-pill {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  align-items: center;
+  gap: clamp(12px, 2vw, 26px);
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--rv-line);
+  border-radius: 999px;
+  padding: clamp(9px, 1.5vh, 17px) clamp(20px, 2.6vw, 34px);
+  background: rgba(247, 243, 235, .62);
+  color: var(--rv-ink) !important;
+  transform: rotate(var(--pill-tilt, 0deg));
+  transition: background 240ms ease, color 240ms ease, border-color 240ms ease, border-radius 320ms cubic-bezier(.2,.7,.2,1), transform 320ms cubic-bezier(.2,.7,.2,1);
+  will-change: transform;
+}
+.rv-bubble-list li:nth-child(1) .rv-bubble-pill { --pill-tilt: -.55deg; }
+.rv-bubble-list li:nth-child(2) .rv-bubble-pill { --pill-tilt: .42deg; }
+.rv-bubble-list li:nth-child(3) .rv-bubble-pill { --pill-tilt: -.3deg; }
+.rv-bubble-list li:nth-child(4) .rv-bubble-pill { --pill-tilt: .5deg; }
+.rv-bubble-list li:nth-child(5) .rv-bubble-pill { --pill-tilt: -.42deg; }
+.rv-bubble-list li:nth-child(6) .rv-bubble-pill { --pill-tilt: .34deg; }
+.rv-bubble-list li:nth-child(7) .rv-bubble-pill { --pill-tilt: -.46deg; }
+.rv-bubble-pill:hover,
+.rv-bubble-pill:focus-visible {
+  border-color: transparent;
+  border-radius: 26px;
+  background: var(--pill-hover-bg, var(--rv-ink));
+  color: var(--pill-hover-color, var(--rv-ground)) !important;
+  transform: rotate(0deg) scale(1.012);
+}
+.rv-bubble-n { color: currentColor; font: 9px/1 var(--rv-mono); letter-spacing: .12em; opacity: .55; }
+.rv-bubble-word-wrap { display: block; overflow: hidden; }
+.rv-bubble-word { display: block; font: 400 clamp(26px, 5.4vw, 62px)/1.02 "Instrument Serif", Georgia, serif; letter-spacing: -.02em; transition: transform 340ms cubic-bezier(.2,.7,.2,1); }
+.rv-bubble-pill:hover .rv-bubble-word,
+.rv-bubble-pill:focus-visible .rv-bubble-word { transform: translateX(clamp(6px, 1.4vw, 18px)); }
+.rv-bubble-arrow { font: 15px/1 var(--rv-mono); opacity: .45; transition: transform 300ms cubic-bezier(.2,.7,.2,1), opacity 200ms ease; }
+.rv-bubble-pill:hover .rv-bubble-arrow,
+.rv-bubble-pill:focus-visible .rv-bubble-arrow { opacity: 1; transform: translate(2px, -2px) rotate(6deg); }
+.rv-bubble-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--rv-line); padding-top: clamp(12px, 2vh, 20px); color: var(--rv-muted); font: 9.5px/1.6 var(--rv-mono); letter-spacing: .05em; }
+.rv-bubble-foot p { margin: 0; }
+.rv-bubble-foot a { color: var(--rv-ink); border-bottom: 1px solid var(--rv-line); transition: color 180ms ease, border-color 180ms ease; }
+.rv-bubble-foot a:hover { color: var(--rv-pigment); border-color: var(--rv-pigment); }
+@media (prefers-reduced-motion: reduce) {
+  .rv-bubble-overlay[open] { animation: none; }
+  .rv-bubble-pill, .rv-bubble-word, .rv-bubble-arrow { transition: none; }
+  .rv-bubble-pill:hover, .rv-bubble-pill:focus-visible { transform: none; }
+  .rv-bubble-pill:hover .rv-bubble-word, .rv-bubble-pill:focus-visible .rv-bubble-word { transform: none; }
+}
 
 /* The wordmark is split around the line study; scroll progress opens the bracket. */
 .rv-hero.rv-shell { width: 100%; margin: 0; padding-right: max(48px, calc((100vw - 1220px) / 2)); padding-left: max(48px, calc((100vw - 1220px) / 2)); }
@@ -242,8 +357,6 @@ html.recruiter-mode, body.recruiter-mode { background: var(--rv-ground, #e7e3da)
 @media (max-width: 960px) {
   .rv-shell { width: min(100% - 52px, 820px); }
   .rv-topbar { grid-template-columns: auto 1fr auto; gap: 18px; padding-inline: 26px; }
-  .rv-nav { gap: clamp(10px, 1.8vw, 18px); }
-  .rv-nav a { font-size: 9px; letter-spacing: .1em; }
   .rv-hero.rv-shell { padding-inline: 34px; }
   .rv-hero-copy { left: 34px; width: 42%; }
   .rv-hero h1 { right: 34px; width: 60%; font-size: clamp(74px, 16.5vw, 190px); }
@@ -256,11 +369,7 @@ html.recruiter-mode, body.recruiter-mode { background: var(--rv-ground, #e7e3da)
   .rv-shell { width: calc(100% - 38px); }
   .rv-topbar { display: flex; min-height: 60px; justify-content: space-between; gap: 12px; padding-inline: 15px; }
   .rv-wordmark { font-size: 18px; }
-  .rv-nav { flex: 1; justify-content: flex-end; gap: 14px; overflow-x: auto; scrollbar-width: none; }
-  .rv-nav::-webkit-scrollbar { display: none; }
-  .rv-nav a { flex: 0 0 auto; font-size: 0; }
-  .rv-nav a span { font-size: 9px; }
-  .rv-nav a::after { bottom: -5px; }
+  .rv-menu-trigger { margin-left: auto; padding-inline: 12px 13px; }
   .rv-mode-link { width: 34px; min-height: 34px; justify-content: center; overflow: hidden; padding: 0; font-size: 0 !important; }
   .rv-mode-dot { width: 6px; height: 6px; }
   .rv-hero.rv-shell { min-height: 800px; padding-inline: 20px; }
@@ -381,4 +490,20 @@ html.recruiter-mode, body.recruiter-mode { background: var(--rv-ground, #e7e3da)
   .rv-entry-ready .rv-hero-art,
   .rv-entry-ready .rv-orbit-cross,
   .rv-entry-ready .rv-orbit-shape { animation: none; }
+}
+
+/* Bubble index on small screens: tighter pills, no hover-only affordances. */
+@media (max-width: 700px) {
+  .rv-bubble-sheet { justify-content: flex-start; gap: 18px; padding: max(16px, 2.6vh) 15px 24px; }
+  .rv-bubble-list { gap: 8px; margin-block: auto; }
+  .rv-bubble-pill { grid-template-columns: 26px 1fr auto; gap: 12px; border-radius: 22px; padding: 13px 18px; transform: none; }
+  .rv-bubble-list li .rv-bubble-pill { --pill-tilt: 0deg; }
+  .rv-bubble-pill:hover, .rv-bubble-pill:focus-visible { border-radius: 22px; }
+  .rv-bubble-word { font-size: clamp(28px, 8.6vw, 38px); }
+  .rv-bubble-pill:hover .rv-bubble-word, .rv-bubble-pill:focus-visible .rv-bubble-word { transform: none; }
+  .rv-bubble-foot { flex-direction: column; align-items: flex-start; }
+}
+@media (max-height: 620px) and (min-width: 701px) {
+  .rv-bubble-pill { padding-block: 8px; }
+  .rv-bubble-word { font-size: clamp(22px, 3.6vw, 34px); }
 }

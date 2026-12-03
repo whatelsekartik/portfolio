@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { education, profile, projects, resume, skillGroups, socials } from "../data/portfolioData";
 import { projectCaseStudies } from "../data/projectCaseStudies";
 import { campusAnalytics } from "../data/campusAnalytics";
+import RecruiterMenu from "./RecruiterMenu";
 import "./RecruiterPortfolio.css";
 
 interface RecruiterPortfolioProps {
@@ -11,13 +12,13 @@ interface RecruiterPortfolioProps {
 }
 
 const chapters = [
-  { id: "top", n: "00", label: "Start" },
-  { id: "about", n: "01", label: "About" },
-  { id: "flow", n: "02", label: "Flow" },
-  { id: "work", n: "03", label: "Work" },
-  { id: "toolkit", n: "04", label: "Toolkit" },
-  { id: "education", n: "05", label: "Education" },
-  { id: "contact", n: "06", label: "Contact" },
+  { id: "top", n: "00", label: "Start", rotation: -2.4, hoverBg: "#9b3418", hoverColor: "#efeae0" },
+  { id: "about", n: "01", label: "About", rotation: 1.8, hoverBg: "#5c6640", hoverColor: "#efeae0" },
+  { id: "flow", n: "02", label: "Flow", rotation: -1.2, hoverBg: "#1a1917", hoverColor: "#e7e3da" },
+  { id: "work", n: "03", label: "Work", rotation: 2.2, hoverBg: "#a96520", hoverColor: "#f6f0e4" },
+  { id: "toolkit", n: "04", label: "Toolkit", rotation: -1.6, hoverBg: "#333f4a", hoverColor: "#e9e6de" },
+  { id: "education", n: "05", label: "Study", rotation: 1.4, hoverBg: "#94543e", hoverColor: "#f2ece2" },
+  { id: "contact", n: "06", label: "Contact", rotation: -2, hoverBg: "#9b3418", hoverColor: "#efeae0" },
 ];
 
 const projectSummaries: Record<string, string> = {
@@ -127,13 +128,7 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
 
       <header className="rv-topbar">
         <a className="rv-wordmark" href="#top" aria-label={`${profile.name}, home`}>Kartik<span className="rv-wordmark-dot">.</span></a>
-        <nav className="rv-nav" aria-label="Main navigation">
-          {chapters.slice(1).map((chapter) => (
-            <a key={chapter.id} href={`#${chapter.id}`}>
-              <span>{chapter.n}</span>{chapter.label}
-            </a>
-          ))}
-        </nav>
+        <RecruiterMenu items={chapters} location={profile.location} email={socials.email} />
         <button className="rv-mode-link" type="button" onClick={onReturnToDesktop} title="Explore the interactive Macintosh desktop">
           <span className="rv-mode-dot" /> Interactive desktop
         </button>

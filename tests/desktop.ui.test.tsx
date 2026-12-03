@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { gsap } from "gsap";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Desktop from "../src/components/Desktop";
@@ -34,6 +35,10 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  // Drop any in-flight entrance tweens and stop GSAP's ticker so no callback
+  // fires after jsdom tears the test window down.
+  gsap.globalTimeline.clear();
+  gsap.ticker.sleep();
   vi.restoreAllMocks();
 });
 
@@ -219,6 +224,38 @@ describe("certificate wall", () => {
 });
 
 
+describe("recruiter bubble index", () => {
+  it("opens an accessible menu, closes on Escape, and reaches every chapter", async () => {
+    const user = userEvent.setup();
+    // Reduced motion keeps the pills static so the test can query them mid-interaction.
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: true, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+      addListener: vi.fn(), removeListener: vi.fn(), dispatchEvent: vi.fn(),
+    }));
+    render(<RecruiterPortfolio onReturnToDesktop={() => {}} />);
+    const trigger = screen.getByRole("button", { name: /open the menu/i });
+    const dialog = document.getElementById("rv-menu") as HTMLDialogElement & { showModal: () => void };
+
+    expect(dialog.open).toBe(false);
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+
+    await user.click(trigger);
+    expect(dialog.open).toBe(true);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("navigation", { name: "Sections" }).querySelectorAll("a")).toHaveLength(7);
+
+    fireEvent(dialog, new Event("cancel", { cancelable: true }));
+    dialog.close();
+    fireEvent(dialog, new Event("close"));
+    await waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("false"));
+    expect(dialog.open).toBe(false);
+
+    await user.click(trigger);
+    await user.click(screen.getByRole("link", { name: /03\s*work/i }));
+    await waitFor(() => expect(dialog.open).toBe(false));
+  });
+});
+
 describe("Campus+ analytics snapshot", () => {
   it("shows the captured numbers and cropped chart in the case study without traffic sources", () => {
     render(<ProjectDetailApp payload={{ id: "campus-plus" }} />);
@@ -240,7 +277,7 @@ describe("Campus+ analytics snapshot", () => {
     expect(container.querySelector("[data-scroll-reveal='left']")).toBeTruthy();
     expect(container.querySelector("[data-scroll-reveal='right']")).toBeTruthy();
     expect(container.querySelectorAll(".rv-project[data-scroll-reveal]")).toHaveLength(4);
-    expect(container.querySelector('.rv-nav a[href="#flow"]')).toBeTruthy();
+    expect(document.querySelector('#rv-menu a[href="#flow"]')).toBeTruthy();
     const flowTrack = container.querySelector(".rv-flow-track");
     expect(flowTrack?.getAttribute("aria-label")).toBe("I turn curious ideas into thoughtful web experiences, campus products, and small electronics experiments — learning by building, refining, and making useful software.");
     expect(flowTrack?.querySelectorAll("svg")).toHaveLength(5);
