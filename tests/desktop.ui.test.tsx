@@ -223,10 +223,10 @@ describe("Campus+ analytics snapshot", () => {
   it("shows the captured numbers and cropped chart in the case study without traffic sources", () => {
     render(<ProjectDetailApp payload={{ id: "campus-plus" }} />);
     const section = screen.getByRole("region", { name: /A snapshot of usage/ });
-    expect(within(section).getByText("1,522")).toBeTruthy();
-    expect(within(section).getByText("6,665")).toBeTruthy();
-    expect(within(section).getByText("38%")).toBeTruthy();
-    expect(within(section).getByText(/30-day snapshot.*Nov 21, 2026/)).toBeTruthy();
+    expect(within(section).getByText("2,025")).toBeTruthy();
+    expect(within(section).getByText("7,874")).toBeTruthy();
+    expect(within(section).getByText("46%")).toBeTruthy();
+    expect(within(section).getByText("30-day snapshot")).toBeTruthy();
     expect(within(section).getByText(/not a live counter/i)).toBeTruthy();
     expect(within(section).getByRole("img", { name: /Vercel analytics snapshot/ })).toBeTruthy();
     expect(section.textContent).not.toMatch(/referr?ers|reddit|instagram/i);
@@ -246,9 +246,9 @@ describe("Campus+ analytics snapshot", () => {
     expect(container.querySelector(".rv-project-scene")).toBeNull();
     expect(container.querySelector(".pin-stage")).toBeNull();
     const snapshot = screen.getByLabelText("Campus+ usage snapshot");
-    expect(within(snapshot).getByText("1,522")).toBeTruthy();
-    expect(within(snapshot).getByText("6,665")).toBeTruthy();
-    expect(within(snapshot).getByText("38%")).toBeTruthy();
+    expect(within(snapshot).getByText("2,025")).toBeTruthy();
+    expect(within(snapshot).getByText("7,874")).toBeTruthy();
+    expect(within(snapshot).getByText("46%")).toBeTruthy();
     expect(snapshot.textContent).not.toMatch(/referr?ers|reddit|instagram/i);
   });
 });

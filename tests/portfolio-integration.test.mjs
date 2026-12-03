@@ -30,7 +30,7 @@ test("the removed motion view is not included in the source or production build"
 // Review the image for sensitive content before changing this hash.
 test("Campus+ analytics image is the reviewed, metadata-free crop", async () => {
   const image = readFileSync("src/assets/projects/campus-plus-analytics.webp");
-  assert.equal(createHash("sha256").update(image).digest("hex"), "9aab39a2b01a566d758fd9013d11f92ed37c4e0ed461cc5b8cf201fe12b6f783");
+  assert.equal(createHash("sha256").update(image).digest("hex"), "1f38d04dc8d60f89872a00497e8d75d486de8a88666efaf91c90961e4928d97d");
   const metadata = await sharp(image).metadata();
   assert.equal(metadata.width, 1601);
   assert.equal(metadata.height, 510);
