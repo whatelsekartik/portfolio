@@ -1,7 +1,10 @@
 import { useEffect, useLayoutEffect } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { education, profile, projects, resume, skillGroups, socials } from "../data/portfolioData";
 import { projectCaseStudies } from "../data/projectCaseStudies";
 import { campusAnalytics } from "../data/campusAnalytics";
+import RecruiterMenu from "./RecruiterMenu";
 import "./RecruiterPortfolio.css";
 
 interface RecruiterPortfolioProps {
@@ -9,13 +12,13 @@ interface RecruiterPortfolioProps {
 }
 
 const chapters = [
-  { id: "top", n: "00", label: "Start" },
-  { id: "about", n: "01", label: "About" },
-  { id: "study", n: "02", label: "Study" },
-  { id: "work", n: "03", label: "Work" },
-  { id: "toolkit", n: "04", label: "Toolkit" },
-  { id: "education", n: "05", label: "Education" },
-  { id: "contact", n: "06", label: "Contact" },
+  { id: "top", n: "00", label: "Start", rotation: -2.4, hoverBg: "#9b3418", hoverColor: "#efeae0" },
+  { id: "about", n: "01", label: "About", rotation: 1.8, hoverBg: "#5c6640", hoverColor: "#efeae0" },
+  { id: "flow", n: "02", label: "Flow", rotation: -1.2, hoverBg: "#1a1917", hoverColor: "#e7e3da" },
+  { id: "work", n: "03", label: "Work", rotation: 2.2, hoverBg: "#a96520", hoverColor: "#f6f0e4" },
+  { id: "toolkit", n: "04", label: "Toolkit", rotation: -1.6, hoverBg: "#333f4a", hoverColor: "#e9e6de" },
+  { id: "education", n: "05", label: "Study", rotation: 1.4, hoverBg: "#94543e", hoverColor: "#f2ece2" },
+  { id: "contact", n: "06", label: "Contact", rotation: -2, hoverBg: "#9b3418", hoverColor: "#efeae0" },
 ];
 
 const projectSummaries: Record<string, string> = {
@@ -48,62 +51,72 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
 
   useLayoutEffect(() => {
     const root = document.querySelector<HTMLElement>(".recruiter-view");
-    const targets = [...document.querySelectorAll<HTMLElement>(".recruiter-view [data-scroll-reveal]")];
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!root || reducedMotion || typeof IntersectionObserver === "undefined") return;
+    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    root.classList.add("rv-scroll-enhanced");
+    root.classList.add("rv-scroll-enhanced", "rv-entry-pending");
+    const entryFrame = window.requestAnimationFrame(() => {
+      root.classList.remove("rv-entry-pending");
+      root.classList.add("rv-entry-ready");
+    });
     const hero = root.querySelector<HTMLElement>(".rv-hero");
-    const study = root.querySelector<HTMLElement>(".rv-study-section");
-    const marker = root.querySelector<SVGCircleElement>(".rv-study-marker");
-    const progressOutput = root.querySelector<HTMLOutputElement>("[data-study-progress]");
-    const angleOutput = root.querySelector<HTMLOutputElement>("[data-study-angle]");
     let frame = 0;
-    const updateScrollBoundScenes = () => {
+    const updateHeroProgress = () => {
       frame = 0;
-      if (hero) {
-        const progress = Math.max(0, Math.min(1, -hero.getBoundingClientRect().top / Math.max(hero.offsetHeight * 0.82, 1)));
-        hero.style.setProperty("--hero-progress", String(progress));
-      }
-      if (!study) return;
-      const travel = Math.max(study.offsetHeight - window.innerHeight, 1);
-      const progress = Math.max(0, Math.min(1, -study.getBoundingClientRect().top / travel));
-      const angle = 180 + 180 * progress;
-      const radians = angle * Math.PI / 180;
-      const x = 250 + 160 * Math.cos(radians);
-      const y = 170 + 160 * Math.sin(radians);
-      marker?.setAttribute("cx", x.toFixed(2));
-      marker?.setAttribute("cy", y.toFixed(2));
-      if (progressOutput) progressOutput.value = `${Math.round(progress * 100)}%`;
-      if (angleOutput) angleOutput.value = `${Math.round(angle)}°`;
+      if (!hero) return;
+      const progress = Math.max(0, Math.min(1, -hero.getBoundingClientRect().top / Math.max(hero.offsetHeight * 0.82, 1)));
+      hero.style.setProperty("--hero-progress", String(progress));
     };
     const requestHeroUpdate = () => {
-      if (!frame) frame = window.requestAnimationFrame(updateScrollBoundScenes);
+      if (!frame) frame = window.requestAnimationFrame(updateHeroProgress);
     };
     requestHeroUpdate();
     window.addEventListener("scroll", requestHeroUpdate, { passive: true });
     window.addEventListener("resize", requestHeroUpdate);
 
-    const observer = new IntersectionObserver((entries) => {
+    let flowContext: { revert: () => void } | undefined;
+    const flowSection = root.querySelector<HTMLElement>(".rv-flow-section");
+    const flowViewport = root.querySelector<HTMLElement>(".rv-flow-viewport");
+    const flowTrack = root.querySelector<HTMLElement>(".rv-flow-track");
+    const viewportWidth = flowViewport?.getBoundingClientRect().width ?? 0;
+    if (flowSection && flowViewport && flowTrack && viewportWidth > 0 && flowTrack.scrollWidth > viewportWidth) {
+      gsap.registerPlugin(ScrollTrigger);
+      flowContext = gsap.context(() => {
+        gsap.to(flowTrack, {
+          x: () => -(flowTrack.scrollWidth - flowViewport.clientWidth),
+          ease: "none",
+          scrollTrigger: {
+            trigger: flowSection,
+            start: "top top+=28%",
+            end: () => `+=${Math.max(1, flowTrack.scrollWidth - flowViewport.clientWidth)}`,
+            pin: flowViewport,
+            scrub: 0.8,
+            invalidateOnRefresh: true,
+            anticipatePin: 1,
+          },
+        });
+      }, flowSection);
+      document.fonts?.ready.then(() => ScrollTrigger.refresh());
+    }
+
+    const targets = [...root.querySelectorAll<HTMLElement>("[data-scroll-reveal]")];
+    const observer = typeof IntersectionObserver === "undefined" ? undefined : new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         entry.target.classList.add("is-visible");
-        observer.unobserve(entry.target);
+        observer?.unobserve(entry.target);
       });
     }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+    targets.forEach((target) => observer?.observe(target));
 
-    targets.forEach((target) => observer.observe(target));
     return () => {
-      observer.disconnect();
+      observer?.disconnect();
+      flowContext?.revert();
       window.removeEventListener("scroll", requestHeroUpdate);
       window.removeEventListener("resize", requestHeroUpdate);
       if (frame) window.cancelAnimationFrame(frame);
+      window.cancelAnimationFrame(entryFrame);
       hero?.style.removeProperty("--hero-progress");
-      marker?.setAttribute("cx", "90");
-      marker?.setAttribute("cy", "170");
-      if (progressOutput) progressOutput.value = "0%";
-      if (angleOutput) angleOutput.value = "180°";
-      root.classList.remove("rv-scroll-enhanced");
+      root.classList.remove("rv-scroll-enhanced", "rv-entry-pending", "rv-entry-ready");
       targets.forEach((target) => target.classList.remove("is-visible"));
     };
   }, []);
@@ -115,13 +128,7 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
 
       <header className="rv-topbar">
         <a className="rv-wordmark" href="#top" aria-label={`${profile.name}, home`}>Kartik<span className="rv-wordmark-dot">.</span></a>
-        <nav className="rv-nav" aria-label="Main navigation">
-          {chapters.slice(1).map((chapter) => (
-            <a key={chapter.id} href={`#${chapter.id}`}>
-              <span>{chapter.n}</span>{chapter.label}
-            </a>
-          ))}
-        </nav>
+        <RecruiterMenu items={chapters} location={profile.location} email={socials.email} />
         <button className="rv-mode-link" type="button" onClick={onReturnToDesktop} title="Explore the interactive Macintosh desktop">
           <span className="rv-mode-dot" /> Interactive desktop
         </button>
@@ -131,7 +138,6 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
         <section className="rv-hero rv-shell" id="top" aria-labelledby="rv-hero-title">
           <div className="rv-hero-copy">
             <p className="rv-eyebrow"><span className="rv-eyebrow-index">00 / PORTFOLIO</span><span className="rv-eyebrow-divider" />{profile.location}</p>
-            <h1 id="rv-hero-title"><span className="rv-hero-first">Kartik</span><span className="rv-hero-last">Gaikwad<span className="rv-period">.</span></span></h1>
             <p className="rv-hero-role">Student developer <i>·</i> independent builder</p>
             <p className="rv-lead">I like turning curious ideas into useful software — from calm web interfaces to campus products and little experiments with electronics.</p>
             <div className="rv-hero-actions">
@@ -144,6 +150,7 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
               <a href={`mailto:${socials.email}`}>Email <span>↗</span></a>
             </div>
           </div>
+          <h1 id="rv-hero-title"><span className="rv-hero-first">Kartik</span><span className="rv-hero-last">Gaikwad<span className="rv-period">.</span></span></h1>
           <aside className="rv-hero-art" aria-label="A visual study of connecting ideas and building systems">
             <div className="rv-art-topline"><span>FIELD NOTES</span><span>PC / 2026</span></div>
             <div className="rv-orbit-art">
@@ -187,31 +194,36 @@ export default function RecruiterPortfolio({ onReturnToDesktop }: RecruiterPortf
           </div>
         </section>
 
-        <section className="rv-study-section" id="study" aria-labelledby="rv-study-title">
-          <div className="rv-study-stage rv-shell">
-            <div className="rv-study-heading" data-scroll-reveal="up">
-              <div className="rv-section-index"><span>02</span><i />A SCROLL MODEL</div>
-              <h2 className="rv-display" id="rv-study-title">A thought moves<br /><em>through a process.</em></h2>
-              <p>One normalized scroll value drives the marker and both readouts. This is a diagram of the interaction, not a project metric.</p>
-            </div>
-            <div className="rv-study-plot" aria-label="A marker follows a semicircular path as the section scrolls">
-              <svg viewBox="0 0 500 340" role="img" aria-labelledby="rv-study-svg-title rv-study-svg-desc">
-                <title id="rv-study-svg-title">Scroll progress plotted on a semicircle</title>
-                <desc id="rv-study-svg-desc">A radius of 160 SVG units. The angle moves from 180 to 360 degrees as scroll progress goes from zero to one.</desc>
-                <path className="rv-study-axis" d="M42 170H458M250 16V324" />
-                <path className="rv-study-arc" d="M90 170 A160 160 0 0 0 410 170" />
-                <path className="rv-study-inner-arc" d="M130 170 A120 120 0 0 1 370 170" />
-                <circle className="rv-study-center" cx="250" cy="170" r="3" />
-                <circle className="rv-study-marker" cx="90" cy="170" r="6" />
-                <text className="rv-study-label" x="90" y="197">START · 180°</text>
-                <text className="rv-study-label" x="410" y="197" textAnchor="end">END · 360°</text>
-                <text className="rv-study-label rv-study-radius" x="260" y="87">R = 160 SVG UNITS</text>
+        <section className="rv-flow-section" id="flow" aria-label="Horizontal sentence flow">
+          <div className="rv-flow-viewport">
+            <div className="rv-flow-track" role="text" aria-label="I turn curious ideas into thoughtful web experiences, campus products, and small electronics experiments — learning by building, refining, and making useful software.">
+              <span className="rv-flow-copy">I turn curious ideas</span>
+              <svg className="rv-flow-mark rv-flow-idea" viewBox="0 0 84 84" aria-hidden="true">
+                <path d="M42 7v12M35 15a21 21 0 1 0 14 0M27 27a21 21 0 0 1 30 30M57 27a21 21 0 0 0-30 30M42 34a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z" />
+                <path d="M42 1v8M9 42h8M67 42h8M18 18l6 6M60 60l6 6" />
               </svg>
-            </div>
-            <div className="rv-study-readouts" aria-label="Computed scroll study values">
-              <div><span>SCROLL PROGRESS</span><output data-study-progress>0%</output></div>
-              <div><span>MARKER ANGLE</span><output data-study-angle>180°</output></div>
-              <div><span>MODEL</span><strong>θ = 180° + 180°p</strong></div>
+              <span className="rv-flow-copy rv-flow-copy--wide"> into thoughtful web experiences,</span>
+              <svg className="rv-flow-mark rv-flow-interface" viewBox="0 0 90 90" aria-hidden="true">
+                <rect x="14" y="14" width="62" height="62" />
+                <path d="M14 29h62M27 14v15M25 42h40M25 53h31M25 64h22" />
+              </svg>
+              <span className="rv-flow-copy rv-flow-copy--accent"> campus products,</span>
+              <svg className="rv-flow-mark rv-flow-campus" viewBox="0 0 112 64" aria-hidden="true">
+                <path d="M8 32h25l13-18 20 36 14-18h24M8 48h17M87 48h17" />
+                <circle cx="8" cy="32" r="4" /><circle cx="104" cy="32" r="4" />
+              </svg>
+              <span className="rv-flow-copy"> and small electronics experiments</span>
+              <svg className="rv-flow-mark rv-flow-circuit" viewBox="0 0 70 90" aria-hidden="true">
+                <path d="M8 45h17l10-21 16 42 11-21h8" />
+                <circle cx="8" cy="45" r="4" /><circle cx="70" cy="45" r="4" />
+              </svg>
+              <span className="rv-flow-copy rv-flow-copy--wide"> — learning by building,</span>
+              <svg className="rv-flow-mark rv-flow-process" viewBox="0 0 100 70" aria-hidden="true">
+                <path d="M16 35a21 21 0 0 1 37-14l7 8M60 29l1-11M60 29l-11 1M84 35a21 21 0 0 1-37 14l-7-8M40 41l-1 11M40 41l11-1" />
+                <circle cx="16" cy="35" r="4" /><circle cx="84" cy="35" r="4" />
+              </svg>
+              <span className="rv-flow-copy"> refining, and making</span>
+              <span className="rv-flow-copy rv-flow-copy--accent"> useful software.</span>
             </div>
           </div>
         </section>
