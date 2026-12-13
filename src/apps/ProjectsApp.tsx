@@ -11,7 +11,7 @@ export default function ProjectsApp() {
       <ScrollReveal>
         <header className="relative mb-5 overflow-hidden border border-[#29271f] bg-[#29271f] p-4 text-[#fffaf0]">
           <span className="editorial-meta text-[#e7ad5a]">Selected work / 2025—26</span>
-          <h1 className="editorial-title mt-3 text-[clamp(2.2rem,5vw,3rem)]">
+          <h1 data-tour="projects-title" className="editorial-title mt-3 text-[clamp(2.2rem,5vw,3rem)]">
             MADE TO<br />BE USED<span className="text-[#e7ad5a]">.</span>
           </h1>
           <p className="mt-3 max-w-[21rem] text-[14px] leading-relaxed text-[#e7dfcf]">
@@ -32,6 +32,7 @@ export default function ProjectsApp() {
           return (
             <ScrollReveal key={project.id}>
               <article
+                data-tour={index === 0 ? "project-card" : undefined}
                 className={`group overflow-hidden border transition-colors ${featured ? "border-[#29271f] bg-[#f1e8d6]" : "border-[#d8c9ad] bg-[#fffaf0]"}`}
               >
                 <button
@@ -47,7 +48,7 @@ export default function ProjectsApp() {
                         <h2 className="font-display break-words text-[21px] leading-tight tracking-[-0.04em] text-[#29271f]">{project.name}</h2>
                         <span className="editorial-meta text-[#756951]">{project.year}</span>
                       </div>
-                      <p className="mt-1 text-[14px] leading-relaxed text-[#514c40]">{project.tagline}</p>
+                      <p className="mt-1 text-[14px] leading-relaxed text-[#514c40]" data-tour={featured ? "project-tagline" : undefined}>{project.tagline}</p>
                       <div className="mt-2">
                         <span className={`case-stage case-stage--compact case-stage--${study.stageTone}`}>{study.stageLabel}</span>
                       </div>

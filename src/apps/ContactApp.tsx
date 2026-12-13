@@ -68,6 +68,7 @@ export default function ContactApp() {
               href={r.href}
               target={r.href.startsWith("http") ? "_blank" : undefined}
               rel="noreferrer"
+              data-tour={r.label === "Email" ? "contact-email" : undefined}
               className="min-w-0 flex-1 truncate underline"
             >
               {r.value}

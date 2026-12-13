@@ -133,6 +133,24 @@ Asset paths are relative (`base: "./"`), so the same build works for a project p
 - Use **Help > Keyboard Shortcuts** or press **F1** for the shortcut guide.
 - In Terminal.exe, `current` shows project status and next steps, `shortcuts` lists navigation keys, and `copy github`, `copy email`, `copy phone` or `copy portfolio` copy common details.
 
+## The guided tour
+
+**Take me on a tour** (bottom-left of the desktop, in the first-run guide, and in the Apple menu)
+runs a scripted walkthrough that drives the *real* desktop rather than a mock-up:
+
+- A drawn System 7 cursor travels to live elements, rests on them so their own hover styles
+  fire, and shows a floating info card (title + one line of real information) beside them.
+- It double-clicks desktop icons, opens real windows through the window manager, and one step
+  types `whoami` into Terminal.exe and submits it.
+- Specific sentences (the Projects heading, the Campus+ tagline, the contact email) get an
+  amber selection sweep painted over the exact word rectangles, measured with `Range` so
+  nothing in the DOM is duplicated or restyled permanently.
+- The caption card steers with **← →**, stays put with **Space**, and the tour ends with
+  **Esc**. Steps live in `src/tour/tourSteps.ts`; add `data-tour="..."` hooks to real elements
+  and reference them from a step's `target`. Timings and copy are plain data, so a new
+  chapter is a few lines. Touch devices get the same story as a bottom sheet without the
+  cursor; `prefers-reduced-motion` shortens every movement.
+
 ## Quality checks
 
 Run `npm run check` before submitting changes. It performs a strict TypeScript check, a production Vite build, the integration regression tests, and the UI interaction tests. Run `npm test` for the integration tests or `npm run test:ui` for the UI tests. Pull requests run the same check in GitHub Actions.

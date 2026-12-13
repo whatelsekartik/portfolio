@@ -6,6 +6,8 @@ interface WelcomeCardProps {
   onClose: () => void;
   onOpenApp: (id: AppId) => void;
   onOpenQuick: () => void;
+  /** Starts the scripted cursor tour of the desktop. */
+  onStartTour: () => void;
 }
 
 const shortcuts: { id: AppId; label: string; description: string; icon: "folder" | "pdf" | "phone" }[] = [
@@ -15,7 +17,7 @@ const shortcuts: { id: AppId; label: string; description: string; icon: "folder"
 ];
 
 /** A non-modal first-run guide; the desktop remains usable behind it. */
-export default function WelcomeCard({ onClose, onOpenApp, onOpenQuick }: WelcomeCardProps) {
+export default function WelcomeCard({ onClose, onOpenApp, onOpenQuick, onStartTour }: WelcomeCardProps) {
   const cardRef = useRef<HTMLElement>(null);
   useEffect(() => { cardRef.current?.focus(); }, []);
 
@@ -49,6 +51,13 @@ export default function WelcomeCard({ onClose, onOpenApp, onOpenQuick }: Welcome
             <div><strong>Interactive desktop <span>YOU'RE HERE</span></strong><p>Explore the portfolio like a little computer.</p></div>
             <button type="button" onClick={onOpenQuick}><strong>Quick portfolio <span>↗</span></strong><small>A straightforward, scrollable overview.</small></button>
           </div>
+        </div>
+        <div className="welcome-tour">
+          <div>
+            <strong>Not sure where to start?</strong>
+            <p>Let a guided cursor show you around in about two minutes.</p>
+          </div>
+          <button type="button" onClick={onStartTour}>Take me on a tour <span aria-hidden="true">✳</span></button>
         </div>
         <div className="welcome-footer"><span>YOUR VISIT, YOUR WAY.</span><button type="button" onClick={onClose}>Explore the desktop →</button></div>
       </div>

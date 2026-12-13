@@ -85,3 +85,32 @@
 @media (prefers-reduced-motion: reduce) {
   .welcome-shortcuts button { transition: none; }
 }
+
+/* The tour invitation inside the first-run guide. */
+.welcome-tour {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 20px;
+  border: 1px solid #29271f;
+  background: #29271f;
+  padding: 11px 12px;
+  color: #fffaf0;
+}
+.welcome-tour strong { font: 700 13px/1.25 var(--display-font); letter-spacing: -.02em; }
+.welcome-tour p { margin-top: 3px; color: #d9cdb8; font-size: 11px; line-height: 1.45; }
+.welcome-tour button {
+  min-height: 38px;
+  flex: 0 0 auto;
+  border: 1px solid #dca45e;
+  background: #dca45e;
+  padding: 7px 12px;
+  color: #29271f;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background 140ms ease, color 140ms ease;
+}
+.welcome-tour button:hover { background: #fff7e8; }
+.welcome-tour button span { color: #89551e; }

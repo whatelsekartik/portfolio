@@ -1,0 +1,361 @@
+/* --------------------------------------------------------------------------
+   Guided tour: a scripted cursor that drives the real desktop.
+   The layer itself is inert; the blocker and the caption card are the only
+   parts that take pointer events, so the tour cannot be derailed by stray
+   clicks while the visitor can still pause, steer, or leave.
+   -------------------------------------------------------------------------- */
+.tour-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 150000;
+  pointer-events: none;
+  font-family: var(--body-font);
+  animation: tour-layer-in 240ms ease-out both;
+}
+@keyframes tour-layer-in { from { opacity: 0; } to { opacity: 1; } }
+.tour-layer.is-done { animation: tour-layer-out 240ms ease-in both; }
+@keyframes tour-layer-out { to { opacity: 0; } }
+
+/* Clicks inside the window manager would close/refocus things mid-story, and a
+   real page scroll would desync the overlays. The visitor can still pause. */
+.tour-blocker {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  cursor: none;
+  background: transparent;
+}
+
+.tour-spotlight {
+  position: absolute;
+  border: 1px dashed rgba(169, 101, 32, .85);
+  box-shadow: 0 0 0 1px rgba(255, 250, 240, .6), 0 0 22px rgba(169, 101, 32, .22);
+  animation: tour-spotlight-pulse 2.6s ease-in-out infinite;
+  transition: left 340ms cubic-bezier(.22,.61,.28,1), top 340ms cubic-bezier(.22,.61,.28,1),
+              width 340ms cubic-bezier(.22,.61,.28,1), height 340ms cubic-bezier(.22,.61,.28,1);
+}
+@keyframes tour-spotlight-pulse {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(255,250,240,.55), 0 0 18px rgba(169,101,32,.16); }
+  50% { box-shadow: 0 0 0 1px rgba(255,250,240,.85), 0 0 30px rgba(169,101,32,.34); }
+}
+
+/* ---- The drawn pointer ------------------------------------------------ */
+.tour-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 26px;
+  height: 34px;
+  pointer-events: none;
+  filter: drop-shadow(1px 2px 0 rgba(41, 39, 31, .35));
+  transition: transform 620ms cubic-bezier(.22,.61,.28,1);
+  will-change: transform;
+  z-index: 3;
+}
+.tour-cursor.is-travelling { transition-timing-function: cubic-bezier(.4,0,.2,1); }
+/* No pointer theatre while a full-width card is speaking. */
+.tour-cursor.is-parked { opacity: 0; transition: opacity 200ms ease, transform 620ms cubic-bezier(.22,.61,.28,1); }
+.tour-cursor-art { display: block; }
+.tour-cursor.is-clicking { animation: tour-cursor-click 260ms ease-out; }
+@keyframes tour-cursor-click {
+  0% { filter: drop-shadow(1px 2px 0 rgba(41,39,31,.35)); }
+  40% { filter: drop-shadow(1px 3px 0 rgba(41,39,31,.2)) brightness(.9); }
+  100% { filter: drop-shadow(1px 2px 0 rgba(41,39,31,.35)); }
+}
+.tour-click-ring {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #a96520;
+  border-radius: 50%;
+  animation: tour-ring 620ms cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes tour-ring {
+  from { opacity: .9; transform: scale(.4); }
+  to { opacity: 0; transform: scale(3.1); }
+}
+
+/* ---- Hover simulation ------------------------------------------------- */
+/* Real :hover styles need a real pointer, so we mirror the state that matters:
+   the element lifts and shows its own tooltip. */
+.tour-hover-target {
+  position: relative;
+  z-index: 2;
+  outline: 1px solid rgba(169, 101, 32, .55) !important;
+  outline-offset: 2px;
+  background-color: rgba(255, 247, 232, .96) !important;
+  box-shadow: 0 8px 22px rgba(41, 39, 31, .18) !important;
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+/* Dock items lift the way they do on hover. */
+.tour-hover-target[aria-label^="Open"]:has(> svg) {
+  transform: translateY(-7px) scale(1.07);
+  border-color: rgba(169, 101, 32, .35) !important;
+  border-radius: 10px;
+}
+/* Desktop icons: their label is the thing that goes amber on hover. */
+.tour-hover-target[aria-label^="Open"] > span:last-child {
+  border-color: rgba(169, 101, 32, .7) !important;
+  background: #fff7e8 !important;
+}
+.tour-hover-target .dock-tooltip {
+  opacity: 1 !important;
+  transform: translate(-50%, 0) !important;
+}
+
+.tour-hover-info {
+  position: absolute;
+  z-index: 4;
+  width: min(260px, calc(100vw - 24px));
+  border: 1px solid #29271f;
+  background: #fffaf0;
+  padding: 8px 10px 9px;
+  color: #29271f;
+  box-shadow: 3px 3px 0 rgba(41, 39, 31, .28);
+  animation: tour-info-in 200ms cubic-bezier(.2,.8,.2,1) both;
+}
+.tour-hover-info::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: 16px;
+  width: 9px;
+  height: 9px;
+  border-right: 1px solid #29271f;
+  border-bottom: 1px solid #29271f;
+  background: #fffaf0;
+  transform: rotate(45deg);
+}
+@keyframes tour-info-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.tour-hover-meta {
+  display: block;
+  color: #89551e;
+  font: 700 9px/1.4 var(--mono-font);
+  letter-spacing: .11em;
+}
+.tour-hover-info strong {
+  display: block;
+  margin-top: 2px;
+  font: 800 16px/1.15 var(--display-font);
+  letter-spacing: -.035em;
+}
+.tour-hover-info p {
+  margin: 4px 0 0;
+  color: #514c40;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+/* ---- Text selection sweep --------------------------------------------- */
+.tour-selection {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  background: rgba(169, 101, 32, .82);
+  box-shadow: inset 0 0 0 1px rgba(137, 85, 30, .45);
+  opacity: 0;
+  transform-origin: left center;
+  border-radius: 1px;
+  animation-name: tour-select-sweep;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(.4,0,.2,1);
+}
+@keyframes tour-select-sweep {
+  from { opacity: .15; transform: scaleX(0); }
+  55% { opacity: 1; transform: scaleX(1); }
+  to { opacity: .88; transform: scaleX(1); }
+}
+
+/* ---- Caption card ----------------------------------------------------- */
+.tour-card {
+  position: absolute;
+  z-index: 5;
+  pointer-events: auto;
+  border: 2px solid #302d25;
+  background: #fffaf0;
+  color: #29271f;
+  box-shadow: 5px 5px 0 rgba(41, 39, 31, .26), 0 18px 44px rgba(41, 39, 31, .22);
+  animation: tour-card-in 280ms cubic-bezier(.2,.8,.2,1) both;
+  outline: none;
+  transition: left 340ms cubic-bezier(.22,.61,.28,1), top 340ms cubic-bezier(.22,.61,.28,1);
+}
+@keyframes tour-card-in {
+  from { opacity: 0; transform: translateY(8px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.tour-card--centered { max-width: min(430px, calc(100vw - 30px)); }
+.tour-card-chrome {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-bottom: 2px solid #302d25;
+  background: #f0e6d3;
+  padding: 0 4px 0 8px;
+  min-height: 26px;
+}
+.tour-card-dots {
+  width: 42px;
+  height: 8px;
+  background-image: repeating-linear-gradient(to right, #514c40 0 1px, transparent 1px 4px);
+  opacity: .6;
+}
+.tour-card-step {
+  flex: 1;
+  color: #89551e;
+  font: 700 9px/1.2 var(--mono-font);
+  letter-spacing: .1em;
+}
+.tour-card-close {
+  width: 24px;
+  height: 22px;
+  border: 1px solid #302d25;
+  background: #fffaf0;
+  color: #29271f;
+  font-size: 17px;
+  line-height: 1;
+}
+.tour-card-close:hover { background: #a96520; color: #fffaf0; }
+.tour-card-body { padding: 12px 13px 10px; }
+.tour-card-body h2 {
+  margin: 0;
+  font: 800 clamp(19px, 2.6vw, 23px)/1.12 var(--display-font);
+  letter-spacing: -.05em;
+}
+.tour-card-copy {
+  margin: 7px 0 0;
+  color: #514c40;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.tour-typed {
+  margin: 0 0 8px;
+  border: 1px solid #302d25;
+  background: #0b0d0b;
+  padding: 5px 7px;
+  color: #62f27a;
+  font: 12px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.tour-caret { display: inline-block; width: 6px; margin-left: 1px; background: #62f27a; animation: tour-caret 900ms steps(1) infinite; }
+@keyframes tour-caret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.tour-card-progress {
+  height: 3px;
+  background: #ece1cc;
+  border-top: 1px solid #d8c9ad;
+}
+.tour-card-progress > span {
+  display: block;
+  height: 100%;
+  background: #a96520;
+  transition: width 320ms ease;
+}
+.tour-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 9px 11px 10px;
+}
+.tour-btn {
+  min-height: 32px;
+  border: 1px solid #302d25;
+  background: #fffaf0;
+  padding: 5px 10px;
+  color: #29271f;
+  font-size: 11.5px;
+  font-weight: 700;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.tour-btn:hover { border-color: #a96520; background: #fff7e8; }
+.tour-btn:disabled { opacity: .38; cursor: not-allowed; }
+.tour-btn--quiet { margin-right: auto; background: transparent; border-color: #c7b99f; color: #625b4c; font-weight: 500; }
+.tour-btn--quiet[aria-pressed="true"] { background: #f1e8d6; border-color: #a96520; color: #89551e; }
+.tour-btn--primary { background: #29271f; color: #fffaf0; }
+.tour-btn--primary:hover { background: #89551e; border-color: #89551e; color: #fffaf0; }
+.tour-card-hint {
+  margin: 0;
+  border-top: 1px dashed #d8c9ad;
+  padding: 6px 12px 8px;
+  color: #8b806d;
+  font: 9px/1.4 var(--mono-font);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+/* ---- Entry button ------------------------------------------------------ */
+.take-tour-button {
+  position: absolute;
+  z-index: 1100;
+  left: 14px;
+  bottom: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid #29271f;
+  background: rgba(255, 250, 240, .94);
+  padding: 7px 11px 7px 9px;
+  color: #29271f;
+  font: 700 11.5px/1 var(--body-font);
+  letter-spacing: .01em;
+  box-shadow: 2px 3px 0 rgba(41, 39, 31, .22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 160ms cubic-bezier(.2,.8,.2,1), background 160ms, box-shadow 160ms, border-color 160ms;
+  animation: take-tour-in 520ms cubic-bezier(.2,.8,.2,1) 420ms both;
+}
+@keyframes take-tour-in {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.take-tour-button:hover {
+  transform: translateY(-2px);
+  border-color: #a96520;
+  background: #fff7e8;
+  box-shadow: 3px 5px 0 rgba(169, 101, 32, .3);
+}
+.take-tour-button:active { transform: translateY(0); box-shadow: 1px 1px 0 rgba(41,39,31,.3); }
+.take-tour-dot {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border: 1px solid #29271f;
+  background: #dca45e;
+  color: #29271f;
+  font: 700 10px/1 var(--mono-font);
+}
+.take-tour-button svg { flex: 0 0 auto; color: #a96520; }
+.take-tour-button .take-tour-kicker {
+  display: block;
+  color: #89551e;
+  font: 700 8px/1.2 var(--mono-font);
+  letter-spacing: .12em;
+}
+.take-tour-button .take-tour-label { display: block; margin-top: 2px; font-size: 12px; }
+
+@media (max-width: 639px) {
+  .take-tour-button { left: 10px; bottom: 10px; padding: 6px 9px; }
+  .take-tour-button .take-tour-kicker { display: none; }
+  .tour-card { animation: none; max-height: 62dvh; overflow-y: auto; }
+  .tour-cursor { display: none; }
+  .tour-hover-info { display: none; }
+  .tour-spotlight {
+    border-radius: 6px;
+    border-width: 2px;
+    box-shadow: 0 0 0 3px rgba(169, 101, 32, .18), 0 6px 18px rgba(41, 39, 31, .18);
+  }
+  .tour-hover-target { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-cursor { transition-duration: 160ms !important; }
+  .tour-spotlight { animation: none; }
+  .tour-selection { animation-duration: 140ms !important; animation-delay: 0ms !important; }
+  .tour-card, .tour-hover-info { animation: none; }
+  .take-tour-button { animation: none; }
+}

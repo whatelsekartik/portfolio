@@ -567,6 +567,7 @@ export default function TerminalApp({ windowId }: { windowId: string }) {
           </label>
           <input
             id="term-input"
+            data-tour="terminal-input"
             ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}

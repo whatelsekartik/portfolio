@@ -25,6 +25,18 @@ export const APPS:Record<AppId,AppDef>={
   textfile:{label:"Text file",icon:"text",width:440,height:340,title:p=>String(p?.title??"Untitled")},
 };
 const ROUTABLE_APP_IDS:AppId[]=["about","terminal","finder","readme","projects","skills","education","achievements","experience","trash","contact","resume","guestbook","contributions"];
+/**
+ * Like useOpenApp, but it does not rewrite the URL hash. The guided tour opens
+ * and closes windows as part of a script, and those are not shareable routes.
+ */
+export function useOpenAppDirect(){
+  const {openWindow}=useWindowManager();
+  return useCallback((id:AppId,payload?:Record<string,unknown>)=>openWindow({
+    appId:id,title:appTitle(id,payload),payload,rect:{width:APPS[id].width,height:APPS[id].height},
+    minWidth:APPS[id].minWidth,minHeight:APPS[id].minHeight,
+  }),[openWindow]);
+}
+
 export function appTitle(id:AppId,payload?:Record<string,unknown>){const def=APPS[id];return def.title?def.title(payload):def.label;}
 /** Hash routes remain compatible with GitHub Pages and static hosts without rewrite rules. */
 export function appRouteFor(id:AppId,payload?:Record<string,unknown>){

@@ -6,7 +6,9 @@ import WelcomeCard from "./WelcomeCard";
 import { FileIcon, IconTrash } from "./Icons";
 import { useWindowManager } from "../context/WindowManagerContext";
 import { useSystem } from "../context/SystemContext";
-import { APPS, readAppRoute, useOpenApp, writeAppRoute } from "../apps/appDefs";
+import { APPS, readAppRoute, useOpenApp, useOpenAppDirect, writeAppRoute } from "../apps/appDefs";
+import TakeTourButton from "../tour/TakeTourButton";
+import GuidedTour from "../tour/GuidedTour";
 import { renderAppContent } from "../apps/AppRegistry";
 import { wallpaperStyle } from "../data/wallpapers";
 import { useCoarsePointer } from "../utils/useCoarsePointer";
@@ -21,7 +23,9 @@ const WindowBody = memo(function WindowBody({ win }: { win: WindowInstance }) { 
 export default function Desktop({ onOpenRecruiterView, ready }: { onOpenRecruiterView: () => void; ready: boolean }) {
   const { windows, activeWindowId, closeWindow, minimizeWindow } = useWindowManager();
   const { wallpaperId, customWallpaperSrc, trashEmpty, isShutDown } = useSystem();
-  const openApp = useOpenApp(), coarse = useCoarsePointer();
+  const openApp = useOpenApp(), openAppDirect = useOpenAppDirect(), coarse = useCoarsePointer();
+  const [tourOpen, setTourOpen] = useState(false);
+  function startTour() { setShowWelcome(false); dismissWelcome(); setTourOpen(true); }
   // Capture the initial route before workspace synchronization can rewrite the hash.
   const initialRoute = useRef(readAppRoute());
   const [showWelcome, setShowWelcome] = useState(() => {
@@ -73,7 +77,7 @@ export default function Desktop({ onOpenRecruiterView, ready }: { onOpenRecruite
   }, [activeWindowId, closeWindow, minimizeWindow]);
   const style = wallpaperStyle(wallpaperId, customWallpaperSrc);
   return <main className="fixed inset-0 overflow-hidden" style={style} aria-label="Interactive portfolio desktop">
-    <div className="desktop-atmosphere" aria-hidden="true" /><MenuBar onOpenRecruiterView={onOpenRecruiterView} onOpenWelcome={() => setShowWelcome(true)} />
+    <div className="desktop-atmosphere" aria-hidden="true" /><MenuBar onOpenRecruiterView={onOpenRecruiterView} onOpenWelcome={() => setShowWelcome(true)} onStartTour={startTour} />
     <div role="group" aria-label="Desktop applications" className="desktop-icon-grid absolute top-8 right-2 bottom-24 flex flex-col flex-wrap-reverse content-start gap-x-0 gap-y-0 max-sm:right-1 max-sm:left-1 max-sm:bottom-20 max-sm:grid max-sm:grid-cols-3 max-sm:gap-y-2 max-sm:content-start max-sm:justify-items-center max-sm:overflow-y-auto max-sm:overflow-x-hidden max-sm:overscroll-contain">
       {DESKTOP_APPS.map(id => <div key={id} className={MOBILE_APPS.includes(id) ? "" : "max-sm:hidden"}><DesktopIcon label={APPS[id].label} icon={<FileIcon kind={APPS[id].icon} className="h-full w-full" />} onOpen={() => openApp(id)} /></div>)}
     </div>
@@ -81,7 +85,7 @@ export default function Desktop({ onOpenRecruiterView, ready }: { onOpenRecruite
     <nav className="desktop-dock" aria-label="Quick launch">
       {DOCK_APPS.map(id => {
         const running = windows.some(win => win.appId === id && !win.isMinimized);
-        return <button key={id} type="button" className="desktop-dock-item focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a96520]" onClick={() => openApp(id)} aria-label={"Open " + APPS[id].label} title={APPS[id].label}>
+        return <button key={id} type="button" data-tour={"dock-" + id} className="desktop-dock-item focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a96520]" onClick={() => openApp(id)} aria-label={"Open " + APPS[id].label} title={APPS[id].label}>
           <FileIcon kind={APPS[id].icon} className="h-10 w-10" /><span className="dock-tooltip">{APPS[id].label}</span><span className={"dock-running " + (running ? "is-running" : "")} aria-hidden="true" />
         </button>;
       })}
@@ -90,7 +94,9 @@ export default function Desktop({ onOpenRecruiterView, ready }: { onOpenRecruite
     <div className="pointer-events-none absolute bottom-2 left-3 rounded border border-[#8c8068] bg-[#fffaf0]/95 px-2 py-1 text-[13px] font-medium text-[#29271f] max-sm:bottom-[64px] max-sm:left-1/2 max-sm:right-auto max-sm:-translate-x-1/2 max-sm:whitespace-nowrap max-sm:px-2 max-sm:py-0.5 max-sm:text-[10px]">
       {coarse ? "More apps in My Computer · Restore from Windows" : "Double-click an icon to open it · drag to snap · ⌘/Ctrl+W close · ⌘/Ctrl+M minimize"}
     </div>
-    {ready && showWelcome && <WelcomeCard onClose={dismissWelcome} onOpenApp={(id) => { dismissWelcome(); openApp(id); }} onOpenQuick={() => { dismissWelcome(); onOpenRecruiterView(); }} />}
+    {ready && !tourOpen && <TakeTourButton onClick={startTour} />}
+    {ready && showWelcome && <WelcomeCard onClose={dismissWelcome} onOpenApp={(id) => { dismissWelcome(); openApp(id); }} onOpenQuick={() => { dismissWelcome(); onOpenRecruiterView(); }} onStartTour={startTour} />}
+    {ready && tourOpen && <GuidedTour key="guided-tour" onDone={() => setTourOpen(false)} openAppDirect={openAppDirect} />}
     {isShutDown && <button type="button" onClick={() => window.location.reload()} className="fixed inset-0 z-[100000] flex cursor-pointer items-center justify-center bg-black p-8 text-center focus-visible:outline-2 focus-visible:outline-offset-[-8px] focus-visible:outline-[#dca45e]">
       <span className="font-chicago max-w-md text-[18px] leading-relaxed text-white">It is now safe to switch off your Macintosh.<br /><span className="text-[13px] text-white/50">(Click anywhere to restart.)</span></span>
     </button>}

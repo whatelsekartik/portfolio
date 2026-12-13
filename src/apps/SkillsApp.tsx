@@ -50,7 +50,7 @@ export default function SkillsApp() {
         ))}
       </div>
 
-      <div role="tabpanel" className="flex-1 overflow-auto p-4">
+      <div role="tabpanel" data-tour="skills-panel" className="flex-1 overflow-auto p-4">
         <ul className="flex flex-col gap-3">
           {group.items.map((s) => (
             <li key={s.name} className="grid grid-cols-[minmax(90px,140px)_1fr_auto] items-center gap-3">

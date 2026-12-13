@@ -63,7 +63,7 @@ function ShortcutGuideDialog({open,onClose}:{open:boolean;onClose:()=>void}){
 }
 
 
-export default function MenuBar({ onOpenRecruiterView, onOpenWelcome }: { onOpenRecruiterView: () => void; onOpenWelcome: () => void }) {
+export default function MenuBar({ onOpenRecruiterView, onOpenWelcome, onStartTour }: { onOpenRecruiterView: () => void; onOpenWelcome: () => void; onStartTour: () => void }) {
   const { windows, activeWindowId, closeWindow, focusWindow, minimizeWindow } = useWindowManager();
   const { wallpaperId, setWallpaperId, shutDown, customWallpaperSrc } = useSystem();
   const openApp = useOpenApp();
@@ -97,6 +97,7 @@ export default function MenuBar({ onOpenRecruiterView, onOpenWelcome }: { onOpen
     {
       label: "",
       items: [
+        { label: "Take me on a tour ✳", action: onStartTour },
         { label: "Welcome & choose a view…", action: onOpenWelcome },
         { label: "Quick portfolio ↗", action: onOpenRecruiterView },
         DIVIDER,
