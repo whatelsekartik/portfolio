@@ -41,13 +41,20 @@ function unionRect(el: Element): Rect {
   return { left: r.left, top: r.top, width: r.width, height: r.height };
 }
 
+interface WordRange {
+  node: Text;
+  start: number;
+  end: number;
+}
+
 /**
- * Measures the words to "select" without touching the live DOM: a Range per
- * word gives exact viewport rects in reading order, so the amber sweep can be
- * painted over any text — inside windows, headings, links — after scrolling.
+ * Real text selection, not a painted overlay: we collect the words to highlight
+ * and extend one live Selection across them word by word, so the browser paints
+ * it with the site's own amber ::selection — legible on cream and on the dark
+ * hero alike, and it sweeps like a hand dragging across the sentence.
  */
-function selectionRects(scope: HTMLElement, needle?: string): Rect[] {
-  const rects: Rect[] = [];
+function wordRanges(scope: HTMLElement, needle?: string): WordRange[] {
+  const out: WordRange[] = [];
   const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const node = walker.currentNode as Text;
@@ -61,16 +68,26 @@ function selectionRects(scope: HTMLElement, needle?: string): Rect[] {
     while ((match = words.exec(text))) {
       const start = Math.max(match.index, from);
       const end = Math.min(match.index + match[0].length, to);
-      if (end <= start) continue;
-      const range = document.createRange();
-      range.setStart(node, start);
-      range.setEnd(node, end);
-      for (const r of Array.from(range.getClientRects?.() ?? [])) {
-        if (r.width > 0.5 && r.height > 0.5) rects.push({ left: r.left, top: r.top, width: r.width, height: r.height });
-      }
+      if (end > start) out.push({ node, start, end });
     }
   }
-  return rects.length ? rects : [{ ...unionRect(scope) }];
+  return out;
+}
+
+function selectUpTo(words: WordRange[], count: number) {
+  const selection = window.getSelection?.();
+  if (!selection || !words.length) return;
+  const last = words[Math.min(count, words.length) - 1];
+  if (!last) return;
+  const range = document.createRange();
+  range.setStart(words[0].node, words[0].start);
+  range.setEnd(last.node, last.end);
+  selection.removeAllRanges();
+  selection.addRange(range);
+}
+
+function clearSelection() {
+  window.getSelection?.()?.removeAllRanges();
 }
 
 export default function GuidedTour({
@@ -90,7 +107,6 @@ export default function GuidedTour({
   const [cursor, setCursor] = useState<Point>({ x: window.innerWidth * 0.62, y: window.innerHeight * 0.8 });
   const [travelling, setTravelling] = useState(true);
   const [spotlight, setSpotlight] = useState<Rect | null>(null);
-  const [selections, setSelections] = useState<CSSProperties[]>([]);
   const [info, setInfo] = useState<{ hover: NonNullable<TourStep["hover"]>; at: Point } | null>(null);
   const [typed, setTyped] = useState("");
   const [paused, setPaused] = useState(false);
@@ -125,7 +141,7 @@ export default function GuidedTour({
   const finish = useCallback(() => {
     teardownStep();
     restoreDom();
-    setSelections([]);
+    clearSelection();
     setPhase("finishing");
     setDone(true);
     showToast({
@@ -140,7 +156,7 @@ export default function GuidedTour({
   const go = useCallback((next: number) => {
     teardownStep();
     restoreDom();
-    setSelections([]);
+    clearSelection();
     setInfo(null);
     setTyped("");
     if (next >= TOUR_STEPS.length) { finish(); return; }
@@ -215,16 +231,20 @@ export default function GuidedTour({
           if (step.select) {
             wait(() => {
               setPhase("selecting");
-              const ranges = selectionRects(el, step.select?.text);
-              setSelections(ranges.map((r, i) => ({
-                left: r.left - 1,
-                top: r.top - 1,
-                width: r.width + 2,
-                height: r.height + 2,
-                animationDelay: `${i * 95}ms`,
-                animationDuration: `${SELECT_DURATION}ms`,
-              })));
-              if (!step.click) wait(() => go(index + 1), Math.max(2600, (step.hold ?? 4200) + SELECT_DURATION));
+              const words = wordRanges(el, step.select?.text);
+              if (!words.length) {
+                if (!step.click) wait(() => go(index + 1), Math.max(2600, step.hold ?? 4200));
+                return;
+              }
+              const perWord = Math.min(110, Math.max(26, Math.round(SELECT_DURATION / words.length)));
+              let taken = 0;
+              const sweep = () => {
+                taken += 1;
+                selectUpTo(words, taken);
+                if (taken < words.length) wait(sweep, perWord);
+                else if (!step.click) wait(() => go(index + 1), step.hold ?? 4200);
+              };
+              sweep();
             }, step.hover ? 640 : 120);
           }
           if (step.type) {
@@ -280,6 +300,7 @@ export default function GuidedTour({
       cancelled = true;
       timeouts.forEach((id) => window.clearTimeout(id));
       restoreDom();
+      clearSelection();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, replay]);
@@ -320,7 +341,7 @@ export default function GuidedTour({
     return () => window.removeEventListener("keydown", onKey);
   }, [finish, go]);
 
-  useEffect(() => () => { cleanupRef.current?.(); restoreDom(); }, [restoreDom]);
+  useEffect(() => () => { cleanupRef.current?.(); restoreDom(); clearSelection(); }, [restoreDom]);
 
   const step = TOUR_STEPS[index];
   const progress = ((index + (done ? 1 : 0)) / TOUR_STEPS.length) * 100;
@@ -336,8 +357,6 @@ export default function GuidedTour({
           aria-hidden="true"
         />
       )}
-
-      {selections.map((style, i) => <span key={`${index}-${i}`} className="tour-selection" style={style} aria-hidden="true" />)}
 
       {info && (
         <div className="tour-hover-info" style={{ left: info.at.x, top: Math.max(36, info.at.y - 92) }} role="status">
@@ -360,7 +379,7 @@ export default function GuidedTour({
       <section
         role="dialog"
         aria-label={`Guided tour, step ${index + 1} of ${TOUR_STEPS.length}: ${step.title}`}
-        className={"tour-card" + (step.centered ? " tour-card--centered" : "")}
+        className={"tour-card" + (step.centered ? " tour-card--centered" : "") + (coarse && !step.centered ? " tour-card--sheet" : "")}
         style={card}
         tabIndex={-1}
       >
@@ -392,7 +411,10 @@ export default function GuidedTour({
   );
 }
 
-/** Keeps the caption beside the spotlight, flipping above the cursor's info card. */
+/**
+ * Keeps the caption beside the spotlight, never on top of the hover info card,
+ * and pins it to the bottom of the screen on touch devices.
+ */
 function cardPosition(spotlight: Rect | null, info: { at: Point } | null, step: TourStep, coarse: boolean): CSSProperties {
   const width = Math.min(360, window.innerWidth - 24);
   if (coarse) {
@@ -402,13 +424,18 @@ function cardPosition(spotlight: Rect | null, info: { at: Point } | null, step: 
     return { left: "50%", top: "50%", transform: "translate(-50%, -50%)", width: `min(${width}px, calc(100vw - 24px))` };
   }
   const gap = 20;
-  const cardH = 236;
+  const cardH = 244;
+  const infoSpace = info ? 104 : 0;
+  const maxTop = Math.max(34, window.innerHeight - cardH - 14);
+
   const fitsRight = spotlight.left + spotlight.width + gap + width < window.innerWidth - 12;
   let left = fitsRight ? spotlight.left + spotlight.width + gap : spotlight.left - width - gap;
   if (left < 12) left = clamp(spotlight.left + spotlight.width / 2 - width / 2, 12, Math.max(12, window.innerWidth - width - 12));
-  let top = clamp(spotlight.top - 4, 34, Math.max(34, window.innerHeight - cardH - 16));
-  if (info) top = clamp(info.at.y - 104, 34, Math.max(34, window.innerHeight - cardH - 16));
-  return { left, top, width };
+
+  // Below the element when there's room; otherwise above it, clear of the info card.
+  let top = spotlight.top + spotlight.height + gap;
+  if (top > maxTop) top = Math.max(34, spotlight.top - cardH - (infoSpace ? 34 : gap) - (info ? 78 : 0));
+  return { left, top: clamp(top, 34, maxTop), width };
 }
 
 /** A chunky System 7 arrow instead of the visitor's OS pointer. */

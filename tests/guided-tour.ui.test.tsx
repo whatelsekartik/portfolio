@@ -122,17 +122,23 @@ describe("guided tour", () => {
     await advance(1500);
     expect(await screen.findByRole("dialog", { name: "My Projects" })).toBeTruthy();
 
-    // The selection sweep points at real text inside the window.
+    // The next beat points at real text inside the window: a live DOM selection sweeps
+    // across the Projects heading, painted by the site's own ::selection.
     await user.click(screen.getByRole("button", { name: "Next →" }));
-    await waitFor(() => expect(document.querySelectorAll(".tour-selection").length).toBeGreaterThan(0), { timeout: 4000 });
+    // It sweeps word by word, so wait for the whole heading to be selected.
+    await waitFor(
+      // (The heading breaks across two lines, so the browser joins words differently.)
+      () => expect((window.getSelection()?.toString() ?? "").replace(/\s+/g, "").toUpperCase()).toBe("MADETOBEUSED."),
+      { timeout: 6000 }
+    );
 
     await user.click(screen.getByRole("button", { name: "End the tour" }));
     await waitFor(() => expect(document.querySelector(".tour-layer")).toBeNull());
     expect(document.querySelector(".tour-hover-target")).toBeNull();
-    expect(document.querySelector(".tour-selection")).toBeNull();
+    expect(window.getSelection()?.toString() ?? "").toBe("");
     // Windows the tour opened stay open, exactly as if the visitor had opened them.
     expect(screen.getByRole("dialog", { name: "My Projects" })).toBeTruthy();
-  });
+  }, 20000);
 
   it("describes every step with real copy", () => {
     expect(TOUR_STEPS.length).toBeGreaterThan(8);

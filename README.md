@@ -142,12 +142,15 @@ runs a scripted walkthrough that drives the *real* desktop rather than a mock-up
   fire, and shows a floating info card (title + one line of real information) beside them.
 - It double-clicks desktop icons, opens real windows through the window manager, and one step
   types `whoami` into Terminal.exe and submits it.
-- Specific sentences (the Projects heading, the Campus+ tagline, the contact email) get an
-  amber selection sweep painted over the exact word rectangles, measured with `Range` so
-  nothing in the DOM is duplicated or restyled permanently.
+- Specific sentences (the Projects heading, the Campus+ tagline, the contact email) are
+  genuinely selected: one live `Selection` is extended word by word so the browser — and
+  the site's own amber `::selection` — paints it, and it sweeps like a hand dragging across
+  the sentence. Nothing is duplicated or restyled, and the selection is cleared on exit.
+- A floating info card appears beside the cursor for anything hovered, and the caption
+  knows where to sit so it never covers the element or the info card.
 - The caption card steers with **← →**, stays put with **Space**, and the tour ends with
   **Esc**. Steps live in `src/tour/tourSteps.ts`; add `data-tour="..."` hooks to real elements
-  and reference them from a step's `target`. Timings and copy are plain data, so a new
+  and reference them from a step's `target`. Copy and timings are plain data, so a new
   chapter is a few lines. Touch devices get the same story as a bottom sheet without the
   cursor; `prefers-reduced-motion` shortens every movement.
 
