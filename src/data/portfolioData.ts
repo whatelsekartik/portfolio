@@ -193,7 +193,7 @@ export const education = {
     {
       degree: "BS",
       program: "Applied AI & Data Science",
-      institution: "",
+      institution: "Indian Institute of Technology Jodhpur",
       status: "Currently pursuing",
     },
   ],
@@ -201,7 +201,11 @@ export const education = {
     school: "Maharashtra State Board",
     degree: "Higher Secondary Certificate · Science",
     period: "2026",
-    details: ["Class XII · 82% overall", "Mathematics · 91/100"],
+    details: [
+      "Higher Secondary Education · Stream: Science",
+      "Class XII · 82% overall",
+      "Mathematics · 91/100",
+    ],
   }],
   certifications: [] as Array<{ name: string; issuer: string; year: string }> ,
   achievements: [

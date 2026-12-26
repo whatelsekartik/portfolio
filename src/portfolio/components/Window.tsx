@@ -19,7 +19,14 @@ export default function Window({ win, children }: WindowProps) {
     useWindowManager();
   const isActive = activeWindowId === win.id;
   const isClosing = closingIds.includes(win.id);
-  const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    origX: number;
+    origY: number;
+    dragging: boolean;
+  } | null>(null);
   const resizeRef = useRef<{
     startX: number;
     startY: number;
@@ -33,9 +40,23 @@ export default function Window({ win, children }: WindowProps) {
     (e: React.PointerEvent) => {
       focusWindow(win.id);
       if ((e.target as Element).closest("button")) return;
+      // Only a primary, left-button pointer can start a window drag. A click
+      // is kept as a pending drag until it actually moves past the threshold.
+      if (e.isPrimary === false || (e.pointerType === "mouse" && e.button !== 0)) return;
       if (win.isMaximized || window.innerWidth < MOBILE_BREAKPOINT) return;
-      (e.currentTarget as Element).setPointerCapture(e.pointerId);
-      dragRef.current = { startX: e.clientX, startY: e.clientY, origX: win.rect.x, origY: win.rect.y };
+      try {
+        (e.currentTarget as Element).setPointerCapture(e.pointerId);
+      } catch {
+        /* pointer capture is an enhancement; dragging still works in-place */
+      }
+      dragRef.current = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        origX: win.rect.x,
+        origY: win.rect.y,
+        dragging: false,
+      };
     },
     [focusWindow, win.id, win.isMaximized, win.rect.x, win.rect.y]
   );
@@ -43,11 +64,24 @@ export default function Window({ win, children }: WindowProps) {
   const onTitlePointerMove = useCallback(
     (e: React.PointerEvent) => {
       const drag = dragRef.current;
-      if (!drag) return;
+      if (!drag || e.pointerId !== drag.pointerId) return;
+      // A mouse-up can be missed when the pointer leaves the window. Never
+      // keep following the cursor after the button is no longer pressed.
+      if (e.pointerType === "mouse" && e.buttons === 0) {
+        dragRef.current = null;
+        return;
+      }
+      const dx = e.clientX - drag.startX;
+      const dy = e.clientY - drag.startY;
+      if (!drag.dragging) {
+        if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+        drag.dragging = true;
+      }
+      e.preventDefault();
       const maxX = Math.max(8, window.innerWidth - win.rect.width - 8);
       const maxY = Math.max(MENU_BAR_H + 8, window.innerHeight - TITLE_H - 8);
-      const x = clamp(drag.origX + e.clientX - drag.startX, 8, maxX);
-      const y = clamp(drag.origY + e.clientY - drag.startY, MENU_BAR_H + 8, maxY);
+      const x = clamp(drag.origX + dx, 8, maxX);
+      const y = clamp(drag.origY + dy, MENU_BAR_H + 8, maxY);
       updateRect(win.id, { x, y });
     },
     [updateRect, win.id, win.rect.width]
@@ -56,15 +90,16 @@ export default function Window({ win, children }: WindowProps) {
   const onTitlePointerUp = useCallback(
     (e: React.PointerEvent) => {
       const drag = dragRef.current;
+      if (!drag || e.pointerId !== drag.pointerId) return;
       dragRef.current = null;
       try {
         (e.currentTarget as Element).releasePointerCapture(e.pointerId);
       } catch {
         /* noop */
       }
-      if (!drag || win.isMaximized || window.innerWidth < MOBILE_BREAKPOINT) return;
-      const moved = Math.abs(e.clientX - drag.startX) > 3 || Math.abs(e.clientY - drag.startY) > 3;
-      if (!moved) return;
+      // A simple click, including a click with tiny pointer jitter, must not
+      // move or snap the window.
+      if (!drag.dragging || win.isMaximized || window.innerWidth < MOBILE_BREAKPOINT) return;
 
       // Apply the last pointer position before snapping so fast releases are not lost.
       const maxX = Math.max(8, window.innerWidth - win.rect.width - 8);
@@ -96,6 +131,7 @@ export default function Window({ win, children }: WindowProps) {
   );
 
   const onTitlePointerCancel = useCallback((e: React.PointerEvent) => {
+    if (dragRef.current && e.pointerId !== dragRef.current.pointerId) return;
     dragRef.current = null;
     try {
       (e.currentTarget as Element).releasePointerCapture(e.pointerId);
@@ -192,6 +228,7 @@ export default function Window({ win, children }: WindowProps) {
         onPointerMove={onTitlePointerMove}
         onPointerUp={onTitlePointerUp}
         onPointerCancel={onTitlePointerCancel}
+        onLostPointerCapture={onTitlePointerCancel}
         onDoubleClick={(e) => {
           if (!(e.target as Element).closest("button")) minimizeWindow(win.id);
         }}

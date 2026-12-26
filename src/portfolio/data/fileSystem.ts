@@ -58,6 +58,12 @@ export const root: FsDir = dir("Macintosh HD", [
   ),
   dir("Education", [
     file("Education.htm", "education", "education"),
+    ...education.current.map((item) =>
+      textFile(
+        `${item.institution || item.degree}.txt`,
+        [`${item.degree} in ${item.program}`, item.institution, item.status].filter(Boolean).join("\n")
+      )
+    ),
     ...education.schools.map((s) =>
       textFile(`${s.school}.txt`, [s.school, s.degree, s.period, "", ...s.details].join("\n"))
     ),

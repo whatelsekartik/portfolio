@@ -1,5 +1,7 @@
+import { appsScriptEndpoint, postAppsScript } from "@/lib/appsScript";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
 import { llmReply, localReply, type ChatTurn } from "@/lib/clone";
+import { aiContext } from "@/portfolio/data/aiContext";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +25,32 @@ export async function POST(req: Request) {
     return Response.json({ ok: false, error: "Ask me something first." }, { status: 400 });
   }
 
+  // Use the Apps Script/Groq backend when configured. The browser never calls
+  // Apps Script directly, so there is no CORS preflight to fail.
+  if (appsScriptEndpoint()) {
+    try {
+      const data = await postAppsScript({
+        action: "chat",
+        messages: JSON.stringify(history),
+        context: aiContext(),
+      });
+      if (!data.ok || !data.reply) {
+        return Response.json(
+          { ok: false, error: data.error || "The assistant didn't answer. Try again." },
+          { status: 502 }
+        );
+      }
+      return Response.json({ ok: true, reply: data.reply, mode: "apps-script" });
+    } catch {
+      return Response.json(
+        { ok: false, error: "The Apps Script assistant couldn't be reached. Try again." },
+        { status: 502 }
+      );
+    }
+  }
+
+  // Local fallback until APPS_SCRIPT_URL is wired, or when using the existing
+  // server-side Groq/local configuration directly.
   const llm = await llmReply(history);
   if (llm) return Response.json({ ok: true, reply: llm, mode: "llm" });
   return Response.json({ ok: true, reply: localReply(last.content), mode: "local" });

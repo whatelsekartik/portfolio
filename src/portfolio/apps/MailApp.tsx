@@ -12,6 +12,7 @@ const tool =
   "border-2 border-black bg-[#e6e6e6] px-3 py-0.5 text-[13px] shadow-[2px_2px_0_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none enabled:hover:bg-black enabled:hover:text-white disabled:text-black/40 disabled:shadow-[2px_2px_0_rgba(0,0,0,0.35)]";
 
 type Status = "idle" | "sending" | "sent" | "error";
+type MailResponse = { ok?: boolean; delivered?: boolean; error?: string; warning?: string };
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -29,6 +30,7 @@ export default function MailApp() {
   const [status, setStatus] = useState<Status>("idle");
   const [delivered, setDelivered] = useState(false);
   const [error, setError] = useState("");
+  const [warning, setWarning] = useState("");
   const loaded = useRef(false);
 
   // Restore an unsent draft, like a real mail client would.
@@ -61,15 +63,18 @@ export default function MailApp() {
     if (status === "sending" || !body.trim()) return;
     setStatus("sending");
     setError("");
+    setWarning("");
+    setDelivered(false);
     try {
       const res = await fetch("/api/mail", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ body, replyTo, website }),
       });
-      const data = (await res.json()) as { ok?: boolean; delivered?: boolean; error?: string };
+      const data = (await res.json()) as MailResponse;
       if (!res.ok || !data.ok) throw new Error(data.error || "Couldn't send that.");
       setDelivered(Boolean(data.delivered));
+      setWarning(data.warning || "");
       setBody("");
       setReplyTo("");
       setStatus("sent");
@@ -83,12 +88,13 @@ export default function MailApp() {
     return (
       <div className="flex min-h-full flex-col items-center justify-center gap-4 p-6 text-center" style={{ fontFamily: mono }}>
         <div className="max-w-[320px] border-2 border-black bg-white p-4 shadow-[4px_4px_0_#000]">
-          <p className="font-chicago mb-2 text-[16px]">Message sent.</p>
+          <p className="font-chicago mb-2 text-[16px]">{delivered ? "Message sent." : "Message saved."}</p>
           <p className="text-[13px] leading-relaxed">
             {delivered
               ? "It's in my inbox now."
-              : "It's saved and waiting in my inbox. I'll see it next time I check."}
+              : "It's saved. I'll see it when I check my messages."}
           </p>
+          {warning && <p className="mt-2 text-[12px] leading-relaxed text-[#a00]">{warning}</p>}
           <button type="button" className={`${tool} mt-4`} onClick={() => setStatus("idle")}>
             OK
           </button>
@@ -117,6 +123,7 @@ export default function MailApp() {
             setBody("");
             setReplyTo("");
             setError("");
+            setWarning("");
             setStatus("idle");
           }}
         >

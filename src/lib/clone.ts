@@ -48,7 +48,10 @@ export function localReply(question: string): string {
   }
   if (has(q, "education", "college", "school", "study", "degree", "university", "percentile", "marks")) {
     const s = education.schools[0];
-    return `${s.degree}, ${s.school} (${s.period}). ${education.achievements.slice(0, 2).join(" ")}`;
+    const current = education.current
+      .map((item) => `${item.degree} in ${item.program}${item.institution ? `, ${item.institution}` : ""}`)
+      .join("; ");
+    return `${current ? `${current}. ` : ""}${s.degree}, ${s.school} (${s.period}). ${s.details.join(" ")} ${education.achievements.slice(0, 2).join(" ")}`;
   }
   if (has(q, "where", "live", "location", "from", "city")) return `I'm in ${profile.location}.`;
   if (has(q, "email", "contact", "reach", "hire", "talk", "message", "mail")) {

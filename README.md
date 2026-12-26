@@ -50,51 +50,59 @@ picked up automatically and becomes the default desktop ("My Wallpaper" in the S
   A 7 MB wallpaper usually drops to a few hundred KB. Without a custom image, pick a built-in
   pattern from the Special menu or set `desktop.defaultPattern`.
 
-## The backend (Google Sheet + AI assistant)
+## Backend: Mail, guestbook, and Ask Kartik
 
-One Google Apps Script web app handles both features, and it is free.
+One Google Apps Script web app can handle the guestbook, Mail, and Ask Kartik.
+The Next.js app uses it when an endpoint is configured; until then, its existing
+`/api/mail` and `/api/chat` fallbacks remain available.
 
 1. Create a new Google Sheet.
-2. **Extensions > Apps Script.** Delete the sample code, paste in `backend/google-apps-script.gs`, save.
-3. *(For the AI assistant)* **Project Settings (gear icon) > Script properties > Add script
-   property:** name `GROQ_API_KEY`, value = your key from https://console.groq.com/keys.
-4. **Deploy > New deployment > Web app.** *Execute as*: **Me**, *Who has access*: **Anyone**.
-   Deploy and approve the permissions (Google shows an "unverified app" warning for your own
-   script: Advanced > Continue). The AI needs the "connect to an external service" permission.
-5. Copy the **Web app URL** (ends in `/exec`) into `backend.endpoint` in `src/data/portfolioData.ts`.
-6. Rebuild/redeploy the site.
+2. **Extensions > Apps Script.** Delete the sample code, paste in
+   `backend/google-apps-script.gs`, and save.
+3. **Project Settings (gear icon) > Script properties.** Add:
+   - `GROQ_API_KEY` = your key from https://console.groq.com/keys (for Ask Kartik).
+   - `MAIL_TO` = recipient email (optional; defaults to the portfolio email).
+   - `MAIL_FROM` = an authorized sender email (optional).
+4. **Deploy > New deployment > Web app.** Set *Execute as* to **Me** and *Who has
+   access* to **Anyone**. Approve the external-service permission for Groq and,
+   on the first mail test, the permission to view and send email.
+5. Copy the **Web app URL** (ends in `/exec`) and set it as
+   `APPS_SCRIPT_URL` in your Next.js environment/Vercel project (server-side).
+   For local testing, copy `.env.example` to `.env.local` and fill in the URL.
+   `NEXT_PUBLIC_BACKEND_URL` is also supported as a fallback. For the legacy app,
+   put the URL in `backend.endpoint` in `src/data/portfolioData.ts` instead.
+   The endpoint is not a secret; the API keys are not.
+6. Redeploy the site. If you edit the script later, use **Deploy > Manage
+   deployments > Edit > New version** so the same URL stays live.
 
-If you edit the script later, use **Deploy > Manage deployments > Edit > New version** so the
-change goes live at the same URL.
+### Mail and Sheet columns
 
-### Sheet columns
-The script creates everything itself the first time it runs, so you don't need to set up
-columns by hand. The **Entries** tab has four:
+Mail sends through Apps Script's authorized Google account and keeps a private
+backup in the **Mail** tab. The script creates these tabs automatically:
 
-| A: Timestamp | B: Name | C: Message | D: Status |
-| --- | --- | --- | --- |
-| filled automatically | visitor's name | visitor's message | `visible` (set to `hidden` to remove it from the site) |
+| Tab | Columns |
+| --- | --- |
+| **Entries** | Timestamp \| Name \| Message \| Status |
+| **Mail** | Timestamp \| Body \| Reply To \| Delivery |
 
-Don't insert columns before D. Extra columns to the right (e.g. `Notes`) are ignored. If you
-set `LOG_CHATS = true` at the top of the script, a second **Chats** tab records
-`Timestamp | Question | Reply` for every AI conversation. It's off by default; if you turn it
-on, tell visitors their questions are saved.
+Set an Entries row's Status to `hidden` to remove it from the guestbook. Don't
+insert columns before the last column. The Mail tab is never returned by `doGet`.
+Mail is limited to 5 requests per minute and 20 per day across visitors; adjust
+`MAX_MAIL_PER_MINUTE` and `MAX_MAIL_PER_DAY` in the script if needed.
 
-### AI assistant (Groq)
-In **Terminal.exe**: `ask <question>` for a single question, or `chat` to talk until you type
-`exit`. It answers from the facts in `portfolioData.ts` (built by `src/data/aiContext.ts`), so
-update that file and the assistant stays in sync. Change the name it uses with `ai.name`.
+### Ask Kartik (Groq)
 
-**Why the key is not in GitHub Secrets:** a static site (GitHub Pages) has no server, so any
-key put into the build, including one from GitHub Secrets, ends up in the downloaded
-JavaScript where anyone can read it and use your quota. Instead the key lives in the Apps
-Script's private *Script properties*; the browser talks to the script and the script talks to
-Groq. GitHub Secrets is the right tool for deploy-time credentials, not secrets a browser needs
-at run time. Never put the key in `portfolioData.ts`, a `.env` file that gets built, or the repo.
+The Next.js **Ask Kartik** window and Terminal `ask`/`chat` commands use the
+Apps Script Groq handler when `APPS_SCRIPT_URL` is set. Without an
+endpoint, the Next.js API fallback can use a server-side Groq key or local
+portfolio-only answers.
 
-Abuse protection is built into the script: at most 15 AI requests a minute and 300 a day across
-all visitors (`MAX_CHATS_PER_MINUTE`, `MAX_CHATS_PER_DAY`), short replies, trimmed history, and a
-fixed system prompt that keeps it on topic. The model is configured in the Apps Script. Check Groq's current model documentation before changing it.
+The Groq key belongs in the Apps Script's private **Script properties**, never in
+`portfolioData.ts`, a browser environment variable, or GitHub. The script sends
+only the conversation and portfolio facts to Groq, trims history, and applies
+rate limits (15 requests per minute and 300 per day across visitors by default).
+Set `LOG_CHATS = true` only if you want questions and answers saved in a **Chats**
+tab, and tell visitors about that logging.
 
 ## Deploy to GitHub Pages
 
