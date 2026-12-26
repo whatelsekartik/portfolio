@@ -19,11 +19,12 @@ export const APPS:Record<AppId,AppDef>={
   experience:{label:"Experience",icon:"floppy",width:600,height:400,minWidth:320},
   trash:{label:"Trash",icon:"trash",width:420,height:390},
   mail:{label:"Mail",icon:"mail",width:520,height:470,minWidth:320,minHeight:380,title:()=>"New Message"},
+  guestbook:{label:"Guestbook",icon:"guestbook",width:560,height:650,minWidth:360,minHeight:480,title:()=>"Guestbook"},
   ask:{label:"Ask Kartik",icon:"chat",width:440,height:480,minWidth:320,minHeight:320,title:()=>"Ask Kartik"},
   resume:{label:"Resume.pdf",icon:"pdf",width:580,height:540,minWidth:320},
   textfile:{label:"Text file",icon:"text",width:440,height:340,title:p=>String(p?.title??"Untitled")},
 };
-const ROUTABLE_APP_IDS:AppId[]=["about","terminal","finder","projects","education","achievements","experience","trash","mail","ask","resume","contributions"];
+const ROUTABLE_APP_IDS:AppId[]=["about","terminal","finder","projects","education","achievements","experience","trash","mail","guestbook","ask","resume","contributions"];
 export function appTitle(id:AppId,payload?:Record<string,unknown>){const def=APPS[id];return def.title?def.title(payload):def.label;}
 /** Hash routes remain compatible with GitHub Pages and static hosts without rewrite rules. */
 export function appRouteFor(id:AppId,payload?:Record<string,unknown>){
@@ -38,7 +39,7 @@ export function readAppRoute():AppRoute|null{
     return project?{appId:"project-detail",payload:{id:project.id}}:{appId:"projects"};
   }
   const id=parts[0]==="app"?parts[1]:parts[0];
-  const alias:Record<string,AppId>={contact:"mail",guestbook:"mail"};
+  const alias:Record<string,AppId>={contact:"mail"};
   const resolved=id?(alias[id]??id):id;
   return resolved&&ROUTABLE_APP_IDS.includes(resolved as AppId)?{appId:resolved as AppId}:null;
 }

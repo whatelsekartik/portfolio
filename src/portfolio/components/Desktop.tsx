@@ -3,6 +3,7 @@ import { memo, useEffect, useRef, useState } from "react";
 import MenuBar from "./MenuBar";
 import Window from "./Window";
 import DesktopIcon from "./DesktopIcon";
+import { MacDock } from "./MacDock";
 import { FileIcon, IconTrash } from "./Icons";
 import { useWindowManager } from "../context/WindowManagerContext";
 import { useSystem } from "../context/SystemContext";
@@ -10,8 +11,8 @@ import { APPS, readAppRoute, useOpenApp, writeAppRoute } from "../apps/appDefs";
 import { renderAppContent } from "../apps/AppRegistry";
 import { wallpaperStyle } from "../data/wallpapers";
 import type { AppId, WindowInstance } from "../types";
-const DESKTOP_APPS: AppId[] = ["finder", "about", "projects", "experience", "resume", "mail", "ask", "terminal"];
-const MOBILE_APPS: AppId[] = ["finder", "about", "projects", "resume", "mail", "ask"];
+const DESKTOP_APPS: AppId[] = ["finder", "about", "projects", "experience", "resume", "mail", "guestbook", "ask", "terminal"];
+const MOBILE_APPS: AppId[] = ["finder", "about", "projects", "resume", "mail", "guestbook", "ask"];
 const WindowBody = memo(function WindowBody({ win }: { win: WindowInstance }) { return renderAppContent(win); },
   (a, b) => a.win.id === b.win.id && a.win.appId === b.win.appId && a.win.payload === b.win.payload);
 
@@ -67,6 +68,7 @@ export default function Desktop() {
       {DESKTOP_APPS.map(id => <div key={id} className={MOBILE_APPS.includes(id) ? "" : "max-sm:hidden"}><DesktopIcon label={APPS[id].label} icon={<FileIcon kind={APPS[id].icon} className="h-full w-full" />} onOpen={() => openApp(id)} /></div>)}
     </div>
     <div className="desktop-trash-icon absolute right-2 bottom-6 max-sm:hidden"><DesktopIcon label="Trash" icon={<IconTrash className="h-full w-full" full={!trashEmpty} />} onOpen={() => openApp("trash")} /></div>
+    <MacDock />
     {windows.map(win => <Window key={win.id} win={win}><WindowBody win={win} /></Window>)}
     {isShutDown && <button type="button" onClick={() => window.location.reload()} className="fixed inset-0 z-[100000] flex cursor-pointer items-center justify-center bg-black p-8 text-center focus-visible:outline-2 focus-visible:outline-offset-[-8px] focus-visible:outline-[#dca45e]">
       <span className="font-chicago max-w-md text-[18px] leading-relaxed text-white">It is now safe to switch off your Macintosh.<br /><span className="text-[13px] text-white/50">(Click anywhere to restart.)</span></span>

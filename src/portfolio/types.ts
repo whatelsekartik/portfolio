@@ -9,6 +9,7 @@ export type AppId =
   | "experience"
   | "trash"
   | "mail"
+  | "guestbook"
   | "ask"
   | "resume"
   | "contributions"
