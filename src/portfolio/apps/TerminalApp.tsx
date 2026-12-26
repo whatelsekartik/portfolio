@@ -316,6 +316,9 @@ export default function TerminalApp({ windowId }: { windowId: string }) {
 
       case "education":
         push("out", [
+          ...education.current.map((item) =>
+            `${item.degree} in ${item.program}${item.institution ? `, ${item.institution}` : ""} (${item.status})`
+          ),
           ...education.schools.map((s) => `${pad(s.period, 12)} ${s.degree}, ${s.school}`),
           ...education.certifications.map((c) => `${pad(c.year, 12)} ${c.name} (${c.issuer})`),
         ]);

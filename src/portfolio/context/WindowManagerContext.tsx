@@ -13,18 +13,28 @@ interface WorkspaceSnapshot { windows: WindowInstance[]; activeWindowId: string 
 const WindowManagerContext = createContext<WindowManagerValue | null>(null);
 const DEFAULT_W=460, DEFAULT_H=340, MENU_BAR=24, SMALL_SCREEN=640;
 const CLOSE_ANIMATION_MS=200;
-const WORKSPACE_KEY="mac-portfolio-workspace-v1", MAX_RESTORED_WINDOWS=14;
+const WORKSPACE_KEY="mac-portfolio-workspace-v1", WORKSPACE_VERSION=2, MAX_RESTORED_WINDOWS=14;
 const VALID_APP_IDS:AppId[]=["about","terminal","finder","projects","project-detail","education","achievements","experience","trash","mail","ask","resume","contributions","textfile"];
 const clamp=(n:number,lo:number,hi:number)=>Math.max(lo,Math.min(n,hi));
 function keyOf(appId:string,payload?:Record<string,unknown>){return `${appId}:${JSON.stringify(payload??{})}`;}
 function maximizedRect():Rect{return{x:8,y:MENU_BAR+8,width:Math.max(1,window.innerWidth-16),height:Math.max(1,window.innerHeight-MENU_BAR-16)};}
-function fitRect(requested:Partial<Rect>,cascadeIndex:number):Rect{
+function fitRect(requested:Partial<Rect>,cascadeIndex:number,expandForLaptop=false):Rect{
   const vw=window.innerWidth,vh=window.innerHeight;
   if(vw<SMALL_SCREEN)return{x:4,y:MENU_BAR+6,width:Math.max(1,vw-8),height:Math.max(1,vh-MENU_BAR-14)};
   const maxWidth=Math.max(1,vw-16),maxHeight=Math.max(1,vh-MENU_BAR-16);
-  const width=Math.min(requested.width??DEFAULT_W,maxWidth),height=Math.min(requested.height??DEFAULT_H,maxHeight);
+  let width=requested.width??DEFAULT_W,height=requested.height??DEFAULT_H;
+  // App definitions use compact desktop sizes. On a landscape laptop, give a
+  // newly opened window more room without changing later manual resizing.
+  const laptopLandscape=expandForLaptop&&vw>=1024&&vh>=600&&vw>vh;
+  if(laptopLandscape){
+    width=Math.max(width,Math.round(vw*.8));
+    height=Math.max(height,Math.round((vh-MENU_BAR-32)*.82));
+  }
+  width=Math.min(width,maxWidth);height=Math.min(height,maxHeight);
   const offset=(cascadeIndex%8)*24,minY=MENU_BAR+8;
-  return{x:clamp(requested.x??90+offset,8,Math.max(8,vw-width-8)),y:clamp(requested.y??50+offset,minY,Math.max(minY,vh-height-8)),width,height};
+  const defaultX=laptopLandscape?Math.round((vw-width)/2)+offset:90+offset;
+  const defaultY=laptopLandscape?Math.round((vh-height)/2)+offset:50+offset;
+  return{x:clamp(requested.x??defaultX,8,Math.max(8,vw-width-8)),y:clamp(requested.y??defaultY,minY,Math.max(minY,vh-height-8)),width,height};
 }
 function isRecord(value:unknown):value is Record<string,unknown>{return Boolean(value)&&typeof value==="object"&&!Array.isArray(value);}
 function isRect(value:unknown):value is Rect{return isRecord(value)&&["x","y","width","height"].every(key=>typeof value[key]==="number"&&Number.isFinite(value[key]));}
@@ -40,9 +50,11 @@ function loadWorkspace():WorkspaceSnapshot{
   if(typeof window==="undefined")return{windows:[],activeWindowId:null};
   try{
     const parsed:unknown=JSON.parse(localStorage.getItem(WORKSPACE_KEY)??"null");
-    if(!isRecord(parsed)||parsed.version!==1||!Array.isArray(parsed.windows))return{windows:[],activeWindowId:null};
+    if(!isRecord(parsed)||(parsed.version!==1&&parsed.version!==WORKSPACE_VERSION)||!Array.isArray(parsed.windows))return{windows:[],activeWindowId:null};
+    // Version 1 saved compact windows; migrate that workspace once on a laptop.
+    const expandRestored=parsed.version===1;
     const windows=parsed.windows.filter(isSavedWindow).slice(-MAX_RESTORED_WINDOWS).map((win,index)=>({
-      ...win,rect:win.isMaximized?maximizedRect():fitRect(win.rect,index),prevRect:win.prevRect?fitRect(win.prevRect,index):undefined,
+      ...win,rect:win.isMaximized?maximizedRect():fitRect(win.rect,index,expandRestored),prevRect:win.prevRect?fitRect(win.prevRect,index,expandRestored):undefined,
     }));
     const requested=typeof parsed.activeWindowId==="string"?parsed.activeWindowId:null;
     const active=windows.find(win=>win.id===requested&&!win.isMinimized)??[...windows].filter(win=>!win.isMinimized).sort((a,b)=>b.zIndex-a.zIndex)[0];
@@ -61,7 +73,7 @@ export function WindowManagerProvider({children}:{children:ReactNode}){
   const commit=useCallback((next:WindowInstance[])=>{windowsRef.current=next;setWindows(next);},[]);
   useEffect(()=>{
     const timer=window.setTimeout(()=>{
-      try{localStorage.setItem(WORKSPACE_KEY,JSON.stringify({version:1,windows,activeWindowId}));}
+      try{localStorage.setItem(WORKSPACE_KEY,JSON.stringify({version:WORKSPACE_VERSION,windows,activeWindowId}));}
       catch{/* Storage may be disabled or full; this session still works. */}
     },220);
     return()=>window.clearTimeout(timer);
@@ -88,7 +100,7 @@ export function WindowManagerProvider({children}:{children:ReactNode}){
       commit(list.map(win=>win.id===existing.id?{...win,isMinimized:false,zIndex:z}:win));setActiveWindowId(existing.id);return existing.id;
     }
     const id=`win-${++idCounter.current}`;
-    const next:WindowInstance={id,appId:options.appId,title:options.title,payload:options.payload,rect:fitRect(options.rect??{},list.length),zIndex:z,isMinimized:false,isMaximized:false,minWidth:options.minWidth??260,minHeight:options.minHeight??180};
+    const next:WindowInstance={id,appId:options.appId,title:options.title,payload:options.payload,rect:fitRect(options.rect??{},list.length,true),zIndex:z,isMinimized:false,isMaximized:false,minWidth:options.minWidth??260,minHeight:options.minHeight??180};
     commit([...list,next]);setActiveWindowId(id);return id;
   },[commit]);
   const closeWindow=useCallback((id:string)=>{

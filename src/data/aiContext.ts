@@ -28,6 +28,7 @@ export function aiContext(): string {
     ...experience.map((e) => `- ${e.role}, ${e.org} (${e.kind}, ${e.period}): ${e.points.join(" ")}`),
     "",
     "Education:",
+    ...education.current.map((item) => `- ${item.degree} in ${item.program}${item.institution ? `, ${item.institution}` : ""} (${item.status})`),
     ...education.schools.map((s) => `- ${s.degree}, ${s.school} (${s.period}). ${s.details.join(" ")}`),
     ...education.certifications.map((c) => `- Certification: ${c.name}, ${c.issuer} (${c.year})`),
     ...education.achievements.map((a) => `- Achievement: ${a}`),

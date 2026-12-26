@@ -4,8 +4,9 @@ export interface ChatMessage {
 }
 
 /**
- * Sends the conversation to /api/chat. The server builds the "clone" prompt from
- * portfolioData.ts and holds the LLM key, so nothing secret reaches the browser.
+ * Sends the conversation to /api/chat. The server uses the Apps Script/Groq
+ * backend when APPS_SCRIPT_URL is configured, with the existing local fallback
+ * otherwise. No API key is exposed; the browser calls only same-origin API routes.
  */
 export async function askAssistant(messages: ChatMessage[]): Promise<string> {
   let data: { ok?: boolean; reply?: string; error?: string };

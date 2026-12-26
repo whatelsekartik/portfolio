@@ -1,4 +1,5 @@
 import { desc } from "drizzle-orm";
+import { appsScriptEndpoint, postAppsScript } from "@/lib/appsScript";
 import { db } from "@/db";
 import { messages } from "@/db/schema";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
@@ -9,9 +10,22 @@ export const dynamic = "force-dynamic";
 const SUBJECT = "Message from your portfolio";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-async function forward(body: string, replyTo: string | null): Promise<boolean> {
+type ForwardResult = { delivered: boolean; warning?: string; error?: string };
+
+async function forward(body: string, replyTo: string | null): Promise<ForwardResult> {
+  if (appsScriptEndpoint()) {
+    try {
+      const data = await postAppsScript({ action: "mail", body, replyTo: replyTo || "" });
+      if (!data.ok) return { delivered: false, error: data.error || "The mail service couldn't send that." };
+      return { delivered: Boolean(data.delivered), warning: data.warning };
+    } catch {
+      return { delivered: false, error: "The Apps Script mail service couldn't be reached. Try again." };
+    }
+  }
+
+  // Existing fallback for deployments that have not wired Apps Script yet.
   const key = process.env.RESEND_API_KEY;
-  if (!key) return false;
+  if (!key) return { delivered: false };
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -25,9 +39,9 @@ async function forward(body: string, replyTo: string | null): Promise<boolean> {
       }),
       signal: AbortSignal.timeout(15_000),
     });
-    return res.ok;
+    return { delivered: res.ok };
   } catch {
-    return false;
+    return { delivered: false };
   }
 }
 
@@ -50,13 +64,20 @@ export async function POST(req: Request) {
     return Response.json({ ok: false, error: "You've sent a few already. Try again later." }, { status: 429 });
   }
 
-  const delivered = await forward(body, replyTo);
-  try {
-    await db.insert(messages).values({ body, replyTo, delivered });
-  } catch {
-    if (!delivered) return Response.json({ ok: false, error: "Couldn't save that. Try again in a bit." }, { status: 500 });
+  const useAppsScript = Boolean(appsScriptEndpoint());
+  const result = await forward(body, replyTo);
+  if (result.error) return Response.json({ ok: false, error: result.error }, { status: 502 });
+
+  // Apps Script keeps its own private Mail tab. Only use the Postgres fallback
+  // when the Apps Script endpoint is not configured.
+  if (!useAppsScript) {
+    try {
+      await db.insert(messages).values({ body, replyTo, delivered: result.delivered });
+    } catch {
+      if (!result.delivered) return Response.json({ ok: false, error: "Couldn't save that. Try again in a bit." }, { status: 500 });
+    }
   }
-  return Response.json({ ok: true, delivered });
+  return Response.json({ ok: true, delivered: result.delivered, warning: result.warning });
 }
 
 /** Read the inbox: GET /api/mail with `Authorization: Bearer $ADMIN_TOKEN`. Disabled unless ADMIN_TOKEN is set. */
