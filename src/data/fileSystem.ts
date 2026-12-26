@@ -1,6 +1,6 @@
 import type { AppId } from "../types";
 import type { IconKind } from "../components/Icons";
-import { education, experience, profile, projects, readmeText, skillGroups } from "./portfolioData";
+import { education, experience, profile, projects, readmeText } from "./portfolioData";
 
 // A tiny virtual disk. The Finder ("My Computer") browses it with icons and
 // the Terminal browses it with ls / cd / cat / open, so both stay in sync.
@@ -35,9 +35,6 @@ function dir(name: string, children: FsNode[]): FsDir {
   return { type: "dir", name, children };
 }
 
-const skillsText = (g: (typeof skillGroups)[number]) =>
-  [g.name, "-".repeat(g.name.length), ...g.items.map((i) => `${i.name.padEnd(16)} ${"#".repeat(i.level)}${".".repeat(10 - i.level)}`)].join("\n");
-
 export const root: FsDir = dir("Macintosh HD", [
   file("My Projects", "folder", "projects"),
   file("Proof of Work", "globe", "contributions"),
@@ -60,10 +57,6 @@ export const root: FsDir = dir("Macintosh HD", [
       })
     )
   ),
-  dir("Skills", [
-    file("Skills.exe", "skills", "skills"),
-    ...skillGroups.map((g) => textFile(`${g.name}.txt`, skillsText(g))),
-  ]),
   dir("Education", [
     file("Education.htm", "education", "education"),
     ...education.schools.map((s) =>

@@ -1260,3 +1260,16 @@ button, a { touch-action: manipulation; }
   .shortcut-guide-row { grid-template-columns: minmax(110px,.75fr) minmax(0,1.25fr); gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .toast-card { animation: none !important; } }
+
+/* Window close: the window shrinks into its close box in chunky pixel steps.
+   Declared after .portfolio-window so it overrides the arrive animation and origin. */
+@keyframes window-close-shrink {
+  0% { transform: scale(1); opacity: 1; }
+  25% { transform: scale(1.04, .96); opacity: 1; }
+  100% { transform: scale(.08); opacity: 0; }
+}
+.window-closing {
+  transform-origin: 0 0;
+  animation: window-close-shrink 200ms steps(7, end) forwards;
+  pointer-events: none;
+}

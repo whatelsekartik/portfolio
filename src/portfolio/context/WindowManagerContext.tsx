@@ -3,14 +3,16 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import type { AppId, OpenWindowOptions, Rect, WindowInstance } from "../types";
 interface WindowManagerValue {
   windows: WindowInstance[]; openWindow: (options: OpenWindowOptions) => string;
-  closeWindow: (id: string) => void; focusWindow: (id: string) => void;
+  closeWindow: (id: string) => void; closingIds: string[]; focusWindow: (id: string) => void;
   minimizeWindow: (id: string) => void; toggleMaximizeWindow: (id: string) => void;
   updateRect: (id: string, rect: Partial<WindowInstance["rect"]>) => void;
+  updateTitle: (id: string, title: string) => void;
   activeWindowId: string | null;
 }
 interface WorkspaceSnapshot { windows: WindowInstance[]; activeWindowId: string | null; }
 const WindowManagerContext = createContext<WindowManagerValue | null>(null);
 const DEFAULT_W=460, DEFAULT_H=340, MENU_BAR=24, SMALL_SCREEN=640;
+const CLOSE_ANIMATION_MS=200;
 const WORKSPACE_KEY="mac-portfolio-workspace-v1", MAX_RESTORED_WINDOWS=14;
 const VALID_APP_IDS:AppId[]=["about","terminal","finder","projects","project-detail","education","achievements","experience","trash","mail","ask","resume","contributions","textfile"];
 const clamp=(n:number,lo:number,hi:number)=>Math.max(lo,Math.min(n,hi));
@@ -54,6 +56,8 @@ export function WindowManagerProvider({children}:{children:ReactNode}){
   const [activeWindowId,setActiveWindowId]=useState<string|null>(initial.activeWindowId);
   const zCounter=useRef(Math.max(10,...initial.windows.map(win=>win.zIndex)));
   const idCounter=useRef(Math.max(0,...initial.windows.map(win=>Number(win.id.replace(/^win-/,""))||0)));
+  const [closingIds,setClosingIds]=useState<string[]>([]);
+  const closeTimers=useRef(new Map<string,number>());
   const commit=useCallback((next:WindowInstance[])=>{windowsRef.current=next;setWindows(next);},[]);
   useEffect(()=>{
     const timer=window.setTimeout(()=>{
@@ -69,6 +73,7 @@ export function WindowManagerProvider({children}:{children:ReactNode}){
     }
     window.addEventListener("resize",onResize);return()=>window.removeEventListener("resize",onResize);
   },[commit]);
+  useEffect(()=>()=>{closeTimers.current.forEach(timer=>window.clearTimeout(timer));closeTimers.current.clear();},[]);
   const focusWindow=useCallback((id:string)=>{
     if(!windowsRef.current.some(win=>win.id===id))return;
     const z=++zCounter.current;commit(windowsRef.current.map(win=>win.id===id?{...win,zIndex:z}:win));setActiveWindowId(id);
@@ -77,13 +82,27 @@ export function WindowManagerProvider({children}:{children:ReactNode}){
     const list=windowsRef.current;
     const existing=options.singleton!==false?list.find(win=>keyOf(win.appId,win.payload)===keyOf(options.appId,options.payload)):undefined;
     const z=++zCounter.current;
-    if(existing){commit(list.map(win=>win.id===existing.id?{...win,isMinimized:false,zIndex:z}:win));setActiveWindowId(existing.id);return existing.id;}
+    if(existing){
+      const pending=closeTimers.current.get(existing.id);
+      if(pending!==undefined){window.clearTimeout(pending);closeTimers.current.delete(existing.id);setClosingIds(prev=>prev.filter(item=>item!==existing.id));}
+      commit(list.map(win=>win.id===existing.id?{...win,isMinimized:false,zIndex:z}:win));setActiveWindowId(existing.id);return existing.id;
+    }
     const id=`win-${++idCounter.current}`;
     const next:WindowInstance={id,appId:options.appId,title:options.title,payload:options.payload,rect:fitRect(options.rect??{},list.length),zIndex:z,isMinimized:false,isMaximized:false,minWidth:options.minWidth??260,minHeight:options.minHeight??180};
     commit([...list,next]);setActiveWindowId(id);return id;
   },[commit]);
   const closeWindow=useCallback((id:string)=>{
-    const next=windowsRef.current.filter(win=>win.id!==id);commit(next);
+    if(closeTimers.current.has(id))return;
+    if(!windowsRef.current.some(win=>win.id===id))return;
+    // Play the shrink-out animation first; the window leaves the list when the timer fires.
+    closeTimers.current.set(id,window.setTimeout(()=>{
+      closeTimers.current.delete(id);
+      const remaining=windowsRef.current.filter(win=>win.id!==id);commit(remaining);
+      setClosingIds(prev=>prev.filter(item=>item!==id));
+      setActiveWindowId(current=>current!==id?current:[...remaining].filter(win=>!win.isMinimized).sort((a,b)=>b.zIndex-a.zIndex)[0]?.id??null);
+    },CLOSE_ANIMATION_MS));
+    setClosingIds(prev=>prev.includes(id)?prev:[...prev,id]);
+    const next=windowsRef.current.filter(win=>win.id!==id);
     setActiveWindowId(current=>current!==id?current:[...next].filter(win=>!win.isMinimized).sort((a,b)=>b.zIndex-a.zIndex)[0]?.id??null);
   },[commit]);
   const minimizeWindow=useCallback((id:string)=>{
@@ -103,6 +122,11 @@ export function WindowManagerProvider({children}:{children:ReactNode}){
   const updateRect=useCallback((id:string,rect:Partial<WindowInstance["rect"]>)=>{
     commit(windowsRef.current.map(win=>win.id===id?{...win,rect:fitRect({...win.rect,...rect},0)}:win));
   },[commit]);
-  return <WindowManagerContext.Provider value={{windows,openWindow,closeWindow,focusWindow,minimizeWindow,toggleMaximizeWindow,updateRect,activeWindowId}}>{children}</WindowManagerContext.Provider>;
+  const updateTitle=useCallback((id:string,title:string)=>{
+    const win=windowsRef.current.find(item=>item.id===id);
+    if(!win||win.title===title)return;
+    commit(windowsRef.current.map(item=>item.id===id?{...item,title}:item));
+  },[commit]);
+  return <WindowManagerContext.Provider value={{windows,openWindow,closeWindow,closingIds,focusWindow,minimizeWindow,toggleMaximizeWindow,updateRect,updateTitle,activeWindowId}}>{children}</WindowManagerContext.Provider>;
 }
 export function useWindowManager(){const ctx=useContext(WindowManagerContext);if(!ctx)throw new Error("useWindowManager must be used within WindowManagerProvider");return ctx;}

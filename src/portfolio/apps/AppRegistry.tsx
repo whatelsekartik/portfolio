@@ -26,7 +26,7 @@ function content(win: WindowInstance) {
     case "terminal":
       return <TerminalApp windowId={win.id} />;
     case "finder":
-      return <FinderApp />;
+      return <FinderApp windowId={win.id} />;
     case "textfile":
       return <TextFileApp text={String(win.payload?.text ?? "")} />;
     case "projects":
