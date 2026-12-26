@@ -101,6 +101,7 @@ export default function MenuBar() {
         { label: "About This Macintosh", action: () => openApp("about") },
         DIVIDER,
         { label: "Mail", action: () => openApp("mail") },
+        { label: "Guestbook", action: () => openApp("guestbook") },
         { label: "Ask Kartik", action: () => openApp("ask") },
         { label: "Resume.pdf", action: () => openApp("resume") },
         { label: "Achievements", action: () => openApp("achievements") },

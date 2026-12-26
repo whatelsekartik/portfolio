@@ -3,6 +3,11 @@ import { useEffect, useMemo, useState } from "react";
 import { projects } from "../data/portfolioData";
 import { projectCaseStudies } from "../data/projectCaseStudies";
 import { useOpenApp } from "./appDefs";
+import {
+  combineContributionDays,
+  GithubContributionCard,
+  type ContributionDay,
+} from "../components/GithubContributionCard";
 
 const ACCOUNTS = [
   { login: "whatelsekartik", label: "Personal", url: "https://github.com/whatelsekartik" },
@@ -237,18 +242,16 @@ export default function ContributionsApp() {
   const [accountFilter, setAccountFilter] = useState<AccountFilter>("all");
   const [kindFilter, setKindFilter] = useState<KindFilter>("all");
   const [visibleCount, setVisibleCount] = useState(24);
-  const [contributionGraphs, setContributionGraphs] = useState<Record<string, GitHubContributionDay[]>>({});
+  const [contributionGraphs, setContributionGraphs] = useState<Record<string, ContributionDay[]>>({});
   const [contributionErrors, setContributionErrors] = useState<Record<string, string>>({});
   const [contributionGraphLoading, setContributionGraphLoading] = useState(true);
   const [contributionGraphUpdatedAt, setContributionGraphUpdatedAt] = useState<string | null>(null);
   const [contributionGraphRefresh, setContributionGraphRefresh] = useState(0);
-  const [failedProfileCharts, setFailedProfileCharts] = useState<Record<string, boolean>>({});
 
   // Recent public events feed the observed activity totals and timeline. Each
   // account fails independently so one rate-limited profile does not hide the rest.
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
 
     async function loadActivity() {
       const results = await Promise.all(ACCOUNTS.map(async (account) => {
@@ -285,7 +288,6 @@ export default function ContributionsApp() {
 
   useEffect(() => {
     let cancelled = false;
-    setContributionGraphLoading(true);
 
     // Always load through the portfolio's same-origin API. Calendar services can
     // omit CORS headers, and the API handler validates freshness and tries providers.
@@ -315,7 +317,7 @@ export default function ContributionsApp() {
       })
       .then((payload) => {
         if (cancelled) return;
-        const nextGraphs: Record<string, GitHubContributionDay[]> = {};
+        const nextGraphs: Record<string, ContributionDay[]> = {};
         const nextErrors: Record<string, string> = { ...(payload.errors ?? {}) };
         const today = new Date();
         const todayKey = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()))
@@ -342,8 +344,7 @@ export default function ContributionsApp() {
           }
           nextGraphs[account.login] = validRows.map((row) => ({
             date: row.date,
-            count: Math.max(0, Number(row.count)),
-            level: Number.isFinite(Number(row.level)) ? Number(row.level) : 0,
+            count: Math.max(0, Math.floor(Number(row.count))),
           }));
           delete nextErrors[account.login];
         }
@@ -375,7 +376,14 @@ export default function ContributionsApp() {
     [accountActivities, kindFilter],
   );
 
-  useEffect(() => { setVisibleCount(24); }, [accountFilter, kindFilter]);
+  const updateAccountFilter = (filter: AccountFilter) => {
+    setAccountFilter(filter);
+    setVisibleCount(24);
+  };
+  const updateKindFilter = (filter: KindFilter) => {
+    setKindFilter(filter);
+    setVisibleCount(24);
+  };
 
   const stats = useMemo(() => ({
     commits: accountActivities.filter((item) => item.kind === "commit").length,
@@ -386,89 +394,37 @@ export default function ContributionsApp() {
   const calendar = useMemo(() => {
     const now = new Date();
     const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-    const todayKey = end.toISOString().slice(0, 10);
     const windowStart = new Date(end);
     windowStart.setUTCDate(windowStart.getUTCDate() - 364);
-    const windowStartKey = windowStart.toISOString().slice(0, 10);
-    const gridStart = new Date(windowStart);
-    gridStart.setUTCDate(gridStart.getUTCDate() - gridStart.getUTCDay());
-    const days: string[] = [];
-    const cursor = new Date(gridStart);
-    while (cursor <= end) {
-      days.push(cursor.toISOString().slice(0, 10));
-      cursor.setUTCDate(cursor.getUTCDate() + 1);
-    }
-    while (days.length % 7 !== 0) {
-      days.push(cursor.toISOString().slice(0, 10));
-      cursor.setUTCDate(cursor.getUTCDate() + 1);
-    }
-    return { days, todayKey, windowStartKey };
+    return {
+      todayKey: end.toISOString().slice(0, 10),
+      windowStartKey: windowStart.toISOString().slice(0, 10),
+    };
   }, []);
 
-  const calendarWeeks = useMemo(() => {
-    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const weeks: Array<{ key: string; days: string[]; monthLabel: string }> = [];
-    for (let i = 0; i < calendar.days.length; i += 7) {
-      const days = calendar.days.slice(i, i + 7);
-      const firstOfMonth = days.find(
-        (day) => day.slice(8, 10) === "01" && day >= calendar.windowStartKey && day <= calendar.todayKey,
-      );
-      const monthLabel = firstOfMonth ? months[Number(firstOfMonth.slice(5, 7)) - 1] : "";
-      weeks.push({ key: days[0], days, monthLabel });
-    }
-    return weeks;
-  }, [calendar]);
-
-  const selectedGraphLogins = useMemo(
-    () => accountFilter === "all" ? ACCOUNTS.map((account) => account.login) : [accountFilter],
-    [accountFilter],
+  const allContributionGraphsLoaded = ACCOUNTS.every(
+    (account) => Array.isArray(contributionGraphs[account.login]),
   );
-  const availableContributionProfiles = selectedGraphLogins.filter((login) => Array.isArray(contributionGraphs[login])).length;
-  const selectedProfileCount = selectedGraphLogins.length;
-  const hasSelectedContributionGraph = availableContributionProfiles > 0;
-  const hasContributionErrors = selectedGraphLogins.some((login) => Boolean(contributionErrors[login]));
-
-  const dayCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    if (hasSelectedContributionGraph) {
-      for (const login of selectedGraphLogins) {
-        for (const item of contributionGraphs[login] ?? []) {
-          if (item.date < calendar.windowStartKey || item.date > calendar.todayKey) continue;
-          counts[item.date] = (counts[item.date] ?? 0) + item.count;
-        }
-      }
-      return counts;
-    }
-
-    // Fallback only: recent events are not a reliable source for a full-year calendar.
-    for (const item of accountActivities) {
-      const key = item.date.slice(0, 10);
-      if (key < calendar.windowStartKey || key > calendar.todayKey) continue;
-      counts[key] = (counts[key] ?? 0) + 1;
-    }
-    return counts;
-  }, [hasSelectedContributionGraph, selectedGraphLogins, contributionGraphs, calendar, accountActivities]);
-
-  const contributionTotal = Object.values(dayCounts).reduce((total, count) => total + count, 0);
+  const hasContributionErrors = ACCOUNTS.some((account) => Boolean(contributionErrors[account.login]));
+  const combinedContributions = useMemo(
+    () => combineContributionDays(ACCOUNTS.map((account) => contributionGraphs[account.login] ?? [])),
+    [contributionGraphs],
+  );
+  const chartContributions = useMemo(
+    () => combinedContributions.filter(
+      (item) => item.date >= calendar.windowStartKey && item.date <= calendar.todayKey,
+    ),
+    [combinedContributions, calendar],
+  );
+  const combinedContributionTotal = chartContributions.reduce((sum, item) => sum + item.count, 0);
   const profileContributionTotals = useMemo(() => {
     return Object.fromEntries(ACCOUNTS.map((account) => {
       const total = (contributionGraphs[account.login] ?? [])
         .filter((item) => item.date >= calendar.windowStartKey && item.date <= calendar.todayKey)
-        .reduce((sum, item) => sum + Math.max(0, Number(item.count) || 0), 0);
+        .reduce((sum, item) => sum + item.count, 0);
       return [account.login, total];
     })) as Record<(typeof ACCOUNTS)[number]["login"], number>;
   }, [contributionGraphs, calendar]);
-  const loadedSelectedContributionProfiles = selectedGraphLogins.filter(
-    (login) => Array.isArray(contributionGraphs[login]),
-  );
-  const selectedContributionTotal = loadedSelectedContributionProfiles.reduce(
-    (sum, login) => sum + profileContributionTotals[login],
-    0,
-  );
-  const completeSelectedContributionTotal =
-    loadedSelectedContributionProfiles.length === selectedGraphLogins.length;
-  const showProfileChartFallback =
-    !contributionGraphLoading && (!hasSelectedContributionGraph || contributionTotal === 0);
 
   const repoCounts = useMemo(() => {
     const counts: Record<string, ActivityItem[]> = {};
@@ -503,17 +459,17 @@ export default function ContributionsApp() {
           {loadedAt && <span className="contrib-muted">Updated {loadedAt.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</span>}
         </div>
         <div className="contrib-account-list">
-          <button type="button" className={"contrib-account-button" + (accountFilter === "all" ? " is-active" : "")} onClick={() => setAccountFilter("all")}>
-            All accounts <span>{!contributionGraphLoading && completeSelectedContributionTotal ? selectedContributionTotal.toLocaleString("en-IN") : "—"}</span>
+          <button type="button" className={"contrib-account-button" + (accountFilter === "all" ? " is-active" : "")} onClick={() => updateAccountFilter("all")}>
+            All accounts <span>{!contributionGraphLoading && allContributionGraphsLoaded ? combinedContributionTotal.toLocaleString("en-IN") : "—"}</span>
           </button>
           {ACCOUNTS.map((account) => (
-            <button key={account.login} type="button" className={"contrib-account-button" + (accountFilter === account.login ? " is-active" : "")} onClick={() => setAccountFilter(account.login)}>
+            <button key={account.login} type="button" className={"contrib-account-button" + (accountFilter === account.login ? " is-active" : "")} onClick={() => updateAccountFilter(account.login)}>
               {account.login} <span>{!contributionGraphLoading && Array.isArray(contributionGraphs[account.login]) ? profileContributionTotals[account.login].toLocaleString("en-IN") : "—"}</span>
             </button>
           ))}
         </div>
         <p className="contrib-account-count-note">
-          Account badges show last-12-month contribution totals. The first tab sums the three profiles; an em dash means that profile calendar has not loaded.
+          Account buttons filter the activity timeline and stats. The contribution card always sums all three profiles; badges show their last-12-month totals.
         </p>
         <div className="contrib-profile-links">
           {ACCOUNTS.map((account) => (
@@ -524,140 +480,41 @@ export default function ContributionsApp() {
         </div>
       </section>
 
-      <section className="contrib-section" aria-label="Annual GitHub contribution map">
+      <section className="contrib-section" aria-label="Combined annual GitHub contribution map">
         <div className="contrib-section-head">
           <div>
             <p className="editorial-meta text-[#89551e]">Contribution map / last 12 months</p>
-            <h2>A year of building.</h2>
+            <h2>One year, all three accounts.</h2>
           </div>
-          <span className="contrib-muted">{contributionGraphLoading ? "Loading…" : availableContributionProfiles + "/" + selectedProfileCount + " calendars"}</span>
+          <span className="contrib-muted">
+            {contributionGraphLoading ? "Loading…" : allContributionGraphsLoaded ? "3/3 calendars" : "Incomplete data"}
+          </span>
         </div>
-        <div className="contrib-map-intro">
-          <div>
-            <strong>{showProfileChartFallback ? "—" : selectedContributionTotal.toLocaleString("en-IN")}</strong>
-            <span>
-              {showProfileChartFallback
-                ? "Structured calendar data unavailable; showing GitHub profile charts below"
-                : accountFilter === "all"
-                  ? (completeSelectedContributionTotal
-                    ? "combined contributions across all three accounts"
-                    : "combined total from " + loadedSelectedContributionProfiles.length + " of " + selectedGraphLogins.length + " loaded accounts")
-                  : "contributions from " + accountFilter}
-            </span>
-          </div>
-          <span className="contrib-period">{formatDate(calendar.windowStartKey)} — {formatDate(calendar.todayKey)}</span>
-        </div>
-        {accountFilter === "all" && (
-          <div className="contrib-account-breakdown" aria-label="Contribution totals by account">
-            {ACCOUNTS.map((account) => {
-              const available = Array.isArray(contributionGraphs[account.login]);
-              return (
-                <div className="contrib-account-total" key={account.login}>
-                  <span>{account.login}</span>
-                  <strong>{contributionGraphLoading || !available ? "—" : profileContributionTotals[account.login].toLocaleString("en-IN")}</strong>
-                  <small>{available ? "contributions" : contributionGraphLoading ? "loading…" : "unavailable"}</small>
-                </div>
-              );
-            })}
-            <div className="contrib-account-total contrib-account-total-sum">
-              <span>Combined total</span>
-              <strong>{contributionGraphLoading || !completeSelectedContributionTotal ? "—" : selectedContributionTotal.toLocaleString("en-IN")}</strong>
-              <small>{completeSelectedContributionTotal ? "all 3 accounts" : "waiting for all 3 calendars"}</small>
-            </div>
-          </div>
-        )}
         <p className="contrib-explainer">
-          Each square is a day from the selected GitHub profile calendar{accountFilter === "all" ? "s, combined across all three accounts" : ""}. Profile totals can include commits, pull requests, issues and other GitHub contributions. Use the account filter above to isolate a profile; activity-type filters apply to the source-linked timeline below.
+          Each day adds together whatelsekartik, aminotkartik, and sitemango. The chart and total always use the same combined series; account buttons only filter the activity timeline below.
         </p>
-        <div className={"contrib-heatmap-frame" + (showProfileChartFallback ? " contrib-heatmap-raw-hidden" : "")}>
-          <div className="contrib-heatmap-scroll">
-            <div className="contrib-weekdays" aria-hidden="true">
-              <span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span>
-            </div>
-            <div className="contrib-heatmap-main">
-              <div className="contrib-months" style={{ gridTemplateColumns: `repeat(${calendarWeeks.length}, 11px)` }} aria-hidden="true">
-                {calendarWeeks.map((week) => <span key={week.key}>{week.monthLabel}</span>)}
-              </div>
-              <div className="contrib-heatmap" role="group" aria-label="Daily GitHub contributions for the last 12 months">
-                {calendarWeeks.flatMap((week) => week.days.map((day) => {
-                  const isOutsideRange = day < calendar.windowStartKey;
-                  const future = day > calendar.todayKey;
-                  const count = dayCounts[day] ?? 0;
-                  const unavailable = !hasSelectedContributionGraph && day < addDaysKey(calendar.todayKey, -30);
-                  const level = !hasSelectedContributionGraph
-                    ? (count === 0 ? 0 : Math.min(4, count))
-                    : (count === 0 ? 0 : count >= 10 ? 4 : count >= 5 ? 3 : count >= 2 ? 2 : 1);
-                  const classes = [
-                    "contrib-day",
-                    "contrib-level-" + level,
-                    isOutsideRange ? "contrib-day-outside" : "",
-                    future ? "contrib-day-future" : "",
-                    unavailable ? "contrib-day-unavailable" : "",
-                  ].filter(Boolean).join(" ");
-                  const countLabel = hasSelectedContributionGraph
-                    ? count + " GitHub contributions"
-                    : unavailable ? "History unavailable from the recent public-events fallback" : count + " observed public activity items";
-                  return <span key={day} className={classes} title={day + ": " + countLabel} aria-label={day + ": " + countLabel} />;
-                }))}
-              </div>
-            </div>
-          </div>
-          <div className="contrib-heatmap-footer">
-            <span className="contrib-muted">Less</span>
-            <span className="contrib-day contrib-level-0" aria-hidden="true" />
-            <span className="contrib-day contrib-level-1" aria-hidden="true" />
-            <span className="contrib-day contrib-level-2" aria-hidden="true" />
-            <span className="contrib-day contrib-level-3" aria-hidden="true" />
-            <span className="contrib-day contrib-level-4" aria-hidden="true" />
-            <span className="contrib-muted">More</span>
-            {!hasSelectedContributionGraph && <span className="contrib-unavailable-legend"><i />History unavailable</span>}
-          </div>
-        </div>
-        {showProfileChartFallback && (
-          <div className="contrib-profile-chart-grid" aria-label="Live GitHub contribution charts">
-            {ACCOUNTS.filter((account) => selectedGraphLogins.includes(account.login)).map((account) => (
-              <article className="contrib-profile-chart-card" key={account.login}>
-                <div className="contrib-profile-chart-head">
-                  <div>
-                    <span className="editorial-meta">{account.label} account</span>
-                    <h3>{account.login}</h3>
-                  </div>
-                  <a href={account.url} target="_blank" rel="noreferrer">Open profile ↗</a>
-                </div>
-                {!failedProfileCharts[account.login] ? (
-                  <a className="contrib-profile-chart-image" href={account.url} target="_blank" rel="noreferrer" aria-label={"Open " + account.login + " GitHub profile"}>
-                    <img
-                      src={"https://ghchart.rshah.org/a96520/" + encodeURIComponent(account.login)}
-                      alt={"GitHub contribution calendar for " + account.login}
-                      loading="lazy"
-                      onError={() => setFailedProfileCharts((current) => ({ ...current, [account.login]: true }))}
-                    />
-                  </a>
-                ) : (
-                  <p className="contrib-profile-chart-missing">
-                    The embedded chart service could not load. Open the GitHub profile above to see its live contribution calendar.
-                  </p>
-                )}
-                <p className="contrib-profile-chart-note">Live profile chart · provided by GitHub-chart embed service</p>
-              </article>
-            ))}
+        {contributionGraphLoading ? (
+          <div className="contrib-map-status" role="status"><span className="contrib-loader" />Loading all three contribution calendars…</div>
+        ) : allContributionGraphsLoaded ? (
+          <GithubContributionCard
+            username="whatelsekartik"
+            profileLabel="whatelsekartik + aminotkartik + sitemango"
+            profileUrl={null}
+            contributions={chartContributions}
+            rangeStart={calendar.windowStartKey}
+            rangeEnd={calendar.todayKey}
+            className="max-w-none"
+          />
+        ) : (
+          <div className="contrib-api-note contrib-map-error" role="alert">
+            <strong>The combined calendar is incomplete.</strong>
+            <p>All three accounts are required so a partial total is never presented as a complete one.</p>
+            {hasContributionErrors && <p>{Object.entries(contributionErrors).map(([login, error]) => login + ": " + error).join(" · ")}</p>}
+            <button type="button" onClick={() => { setContributionGraphLoading(true); setContributionGraphRefresh((key) => key + 1); }}>Retry all accounts</button>
           </div>
         )}
-        {contributionGraphLoading && (
-          <div className="contrib-map-status" role="status"><span className="contrib-loader" />Loading year-long profile calendars…</div>
-        )}
-        {!contributionGraphLoading && hasContributionErrors && (
-          <div className="contrib-api-note contrib-map-error" role="status">
-            <strong>{hasSelectedContributionGraph ? "Partial contribution history" : "Year-long history is unavailable"}</strong>
-            <p>
-              {Object.entries(contributionErrors).map(([login, error]) => login + ": " + error).join(" · ")}
-              {!hasSelectedContributionGraph ? " The daily heatmap is replaced by live profile-chart embeds; no failed request is counted as zero activity." : " The total covers only the profile calendars that loaded successfully."}
-            </p>
-            <button type="button" onClick={() => setContributionGraphRefresh((key) => key + 1)}>Retry annual calendars</button>
-          </div>
-        )}
-        {!contributionGraphLoading && !hasContributionErrors && hasSelectedContributionGraph && !showProfileChartFallback && (
-          <p className="contrib-map-source">Profile calendars loaded{contributionGraphUpdatedAt ? " · server refreshed " + formatDate(contributionGraphUpdatedAt) : ""}. The linked timeline below is separately sourced from recent public GitHub events.</p>
+        {!contributionGraphLoading && allContributionGraphsLoaded && contributionGraphUpdatedAt && (
+          <p className="contrib-map-source">Server refreshed {formatDate(contributionGraphUpdatedAt)}. The linked timeline below is separately sourced from recent public GitHub events.</p>
         )}
       </section>
 
@@ -754,7 +611,7 @@ export default function ContributionsApp() {
             ["pr", "Merged PRs"],
             ["release", "Releases"],
           ] as [KindFilter, string][]).map(([kind, label]) => (
-            <button key={kind} type="button" className={"contrib-filter-button" + (kindFilter === kind ? " is-active" : "")} onClick={() => setKindFilter(kind)}>{label}</button>
+            <button key={kind} type="button" className={"contrib-filter-button" + (kindFilter === kind ? " is-active" : "")} onClick={() => updateKindFilter(kind)}>{label}</button>
           ))}
         </div>
 
@@ -769,7 +626,7 @@ export default function ContributionsApp() {
           <div className="contrib-api-note" role="status">
             <strong>Some activity feeds could not be loaded.</strong>
             <p>{Object.entries(loadErrors).map(([login, error]) => login + ": " + error).join(" · ")}</p>
-            <button type="button" onClick={() => { publicEventCache.clear(); setRefreshKey((key) => key + 1); }}>Retry public feeds</button>
+            <button type="button" onClick={() => { publicEventCache.clear(); setLoading(true); setRefreshKey((key) => key + 1); }}>Retry public feeds</button>
           </div>
         )}
 
@@ -810,7 +667,7 @@ export default function ContributionsApp() {
       </section>
 
       <footer className="contrib-footnote">
-        <strong>How to read this:</strong> this view uses GitHub's recent public-events endpoint, capped at 100 event records per account. It is not a lifetime contribution graph, does not include private work, and can miss older activity or commits GitHub does not attribute to these handles. A published GitHub release is not automatically proof of a production deployment. Project stage labels come from the linked case studies.
+        <strong>How to read this:</strong> this view uses GitHub&apos;s recent public-events endpoint, capped at 100 event records per account. It is not a lifetime contribution graph, does not include private work, and can miss older activity or commits GitHub does not attribute to these handles. A published GitHub release is not automatically proof of a production deployment. Project stage labels come from the linked case studies.
         <div>Source accounts: {ACCOUNTS.map((account) => account.login).join(" · ")}</div>
       </footer>
     </div>

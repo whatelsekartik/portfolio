@@ -16,6 +16,7 @@ const AchievementsApp = lazy(() => import("./AchievementsApp"));
 const ExperienceApp = lazy(() => import("./ExperienceApp"));
 const TrashApp = lazy(() => import("./TrashApp"));
 const MailApp = lazy(() => import("./MailApp"));
+const GuestbookApp = lazy(() => import("./GuestbookApp"));
 const AskApp = lazy(() => import("./AskApp"));
 const ResumeApp = lazy(() => import("./ResumeApp"));
 
@@ -45,6 +46,8 @@ function content(win: WindowInstance) {
       return <TrashApp />;
     case "mail":
       return <MailApp />;
+    case "guestbook":
+      return <GuestbookApp />;
     case "ask":
       return <AskApp />;
     case "resume":

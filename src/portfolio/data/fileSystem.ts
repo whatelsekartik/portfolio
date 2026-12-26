@@ -46,6 +46,7 @@ export const root: FsDir = dir("Macintosh HD", [
   file("Resume.pdf", "pdf", "resume"),
   file("Achievements", "award", "achievements"),
   file("Mail", "mail", "mail"),
+  file("Guestbook", "guestbook", "guestbook"),
   file("Ask Kartik", "chat", "ask"),
   dir(
     "Projects",

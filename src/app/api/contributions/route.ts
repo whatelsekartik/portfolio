@@ -1,6 +1,41 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 const ACCOUNTS = ["whatelsekartik", "aminotkartik", "sitemango"];
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+function calendarText(value: string) {
+  return value
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** GitHub's public calendar is a fallback when the JSON providers are unavailable. */
+function parseGithubCalendar(html: string) {
+  const tooltips = new Map<string, string>();
+  for (const match of html.matchAll(/<tool-tip\b[^>]*\bfor="([^"]+)"[^>]*>([\s\S]*?)<\/tool-tip>/gi)) {
+    tooltips.set(match[1], calendarText(match[2]));
+  }
+
+  const contributions: Array<{ date: string; count: number; level: number }> = [];
+  for (const match of html.matchAll(/<td\b[^>]*>/gi)) {
+    const tag = match[0];
+    const date = tag.match(/\bdata-date="(\d{4}-\d{2}-\d{2})"/i)?.[1];
+    const id = tag.match(/\bid="([^"]+)"/i)?.[1];
+    if (!date || !id) continue;
+    const text = tooltips.get(id);
+    if (!text) throw new Error("GitHub calendar tooltip missing for " + date);
+    const countMatch = text.match(/(\d[\d,]*)\s+contributions?\b/i);
+    const count = /No contributions/i.test(text) ? 0 : Number(countMatch?.[1].replace(/,/g, ""));
+    if (!Number.isFinite(count)) throw new Error("GitHub calendar count missing for " + date);
+    const level = Number(tag.match(/\bdata-level="([0-4])"/i)?.[1] ?? 0);
+    contributions.push({ date, count, level });
+  }
+
+  if (contributions.length < 350) {
+    throw new Error("GitHub calendar returned only " + contributions.length + " days");
+  }
+  return { contributions };
+}
 
 function dateKey(date: Date) {
   return date.toISOString().slice(0, 10);
@@ -50,10 +85,17 @@ async function getCalendar(login: string) {
     {
       source: "github-contributions.vercel.app",
       url: "https://github-contributions.vercel.app/api/v1/" + encodeURIComponent(login),
+      format: "json" as const,
     },
     {
       source: "github-contributions-api.jogruber.de",
       url: "https://github-contributions-api.jogruber.de/v4/" + encodeURIComponent(login) + "?y=last",
+      format: "json" as const,
+    },
+    {
+      source: "github.com",
+      url: "https://github.com/users/" + encodeURIComponent(login) + "/contributions",
+      format: "html" as const,
     },
   ];
   const errors: string[] = [];
@@ -61,11 +103,13 @@ async function getCalendar(login: string) {
   for (const provider of providers) {
     try {
       const response = await fetch(provider.url, {
-        headers: { Accept: "application/json" },
+        headers: { Accept: provider.format === "html" ? "text/html" : "application/json" },
         signal: AbortSignal.timeout(12000),
       });
       if (!response.ok) throw new Error("HTTP " + response.status);
-      const payload = await response.json();
+      const payload = provider.format === "html"
+        ? parseGithubCalendar(await response.text())
+        : await response.json();
       const normalized = normalizeCalendar(payload);
       return {
         login,

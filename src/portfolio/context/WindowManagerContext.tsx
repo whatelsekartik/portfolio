@@ -14,7 +14,7 @@ const WindowManagerContext = createContext<WindowManagerValue | null>(null);
 const DEFAULT_W=460, DEFAULT_H=340, MENU_BAR=24, SMALL_SCREEN=640;
 const CLOSE_ANIMATION_MS=200;
 const WORKSPACE_KEY="mac-portfolio-workspace-v1", WORKSPACE_VERSION=3, MAX_RESTORED_WINDOWS=14;
-const VALID_APP_IDS:AppId[]=["about","terminal","finder","projects","project-detail","education","achievements","experience","trash","mail","ask","resume","contributions","textfile"];
+const VALID_APP_IDS:AppId[]=["about","terminal","finder","projects","project-detail","education","achievements","experience","trash","mail","guestbook","ask","resume","contributions","textfile"];
 const clamp=(n:number,lo:number,hi:number)=>Math.max(lo,Math.min(n,hi));
 function keyOf(appId:string,payload?:Record<string,unknown>){return `${appId}:${JSON.stringify(payload??{})}`;}
 function maximizedRect():Rect{return{x:8,y:MENU_BAR+8,width:Math.max(1,window.innerWidth-16),height:Math.max(1,window.innerHeight-MENU_BAR-16)};}

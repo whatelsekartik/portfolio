@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ai } from "../data/portfolioData";
 import { useOpenApp } from "./appDefs";
 import { askAssistant, type ChatMessage } from "../utils/assistant";
+import { TextLoader } from "../components/TextLoader";
 
 const mono = 'Monaco, "Lucida Console", ui-monospace, "Courier New", monospace';
 const STARTERS = ["What have you built?", "What are you good at?", "How do I reach you?"];
@@ -50,7 +51,7 @@ export default function AskApp() {
         {log.length === 0 && (
           <div className="text-black/70">
             <p>
-              {ai.name} here. I'm a bot that answers as Kartik, using only what's on this site.
+              {ai.name} here. I&apos;m a bot that answers as Kartik, using only what&apos;s on this site.
             </p>
             <p className="mt-2 flex flex-wrap gap-2">
               {STARTERS.map((s) => (
@@ -71,7 +72,7 @@ export default function AskApp() {
             <b className={m.role === "user" ? "text-black/60" : ""}>{m.role === "user" ? "you" : "kartik"}:</b> {m.content}
           </p>
         ))}
-        {busy && <p className="text-black/50">kartik is typing…</p>}
+        {busy && <TextLoader text="Kartik is typing…" variant="sunset" textColor="#29271f" className="mt-2" />}
         {error && (
           <p className="text-[#a00]">
             {error}{" "}
