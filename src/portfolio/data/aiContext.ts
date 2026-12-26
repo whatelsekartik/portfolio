@@ -1,4 +1,5 @@
 import { education, experience, profile, projects, skillGroups, socials } from "./portfolioData";
+import { digitalKartikKnowledge } from "./digitalKartik";
 
 /**
  * Everything the AI assistant is allowed to know, built from portfolioData.ts so
@@ -38,5 +39,5 @@ export function aiContext(): string {
     `GitHub: ${socials.github}`,
     `LinkedIn: ${socials.linkedin}`,
     `Instagram: ${socials.instagram}`,
-  ].join("\n");
+  ].join("\n") + `\n\n${digitalKartikKnowledge}`;
 }
