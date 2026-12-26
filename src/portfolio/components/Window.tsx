@@ -15,9 +15,10 @@ const MOBILE_BREAKPOINT = 640;
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(n, hi));
 
 export default function Window({ win, children }: WindowProps) {
-  const { closeWindow, focusWindow, minimizeWindow, toggleMaximizeWindow, updateRect, activeWindowId } =
+  const { closeWindow, closingIds, focusWindow, minimizeWindow, toggleMaximizeWindow, updateRect, activeWindowId } =
     useWindowManager();
   const isActive = activeWindowId === win.id;
+  const isClosing = closingIds.includes(win.id);
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
   const resizeRef = useRef<{
     startX: number;
@@ -162,11 +163,13 @@ export default function Window({ win, children }: WindowProps) {
       role="dialog"
       aria-labelledby={`window-title-${win.id}`}
       tabIndex={-1}
+      inert={isClosing}
       data-window-id={win.id}
       className={cn(
         "portfolio-window absolute flex min-w-0 flex-col border-2 border-[#302d25] bg-[#f0e6d3] shadow-[4px_4px_0_rgba(41,39,31,0.24)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a96520]",
         isActive && "is-active",
         shaded && "is-minimized",
+        isClosing && "window-closing",
         window.innerWidth < MOBILE_BREAKPOINT && "shadow-none"
       )}
       style={{

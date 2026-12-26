@@ -10,8 +10,8 @@ import { APPS, readAppRoute, useOpenApp, writeAppRoute } from "../apps/appDefs";
 import { renderAppContent } from "../apps/AppRegistry";
 import { wallpaperStyle } from "../data/wallpapers";
 import type { AppId, WindowInstance } from "../types";
-const DESKTOP_APPS: AppId[] = ["about", "projects", "experience", "resume", "mail", "ask", "terminal", "finder"];
-const MOBILE_APPS: AppId[] = ["about", "projects", "resume", "mail", "ask", "finder"];
+const DESKTOP_APPS: AppId[] = ["finder", "about", "projects", "experience", "resume", "mail", "ask", "terminal"];
+const MOBILE_APPS: AppId[] = ["finder", "about", "projects", "resume", "mail", "ask"];
 const WindowBody = memo(function WindowBody({ win }: { win: WindowInstance }) { return renderAppContent(win); },
   (a, b) => a.win.id === b.win.id && a.win.appId === b.win.appId && a.win.payload === b.win.payload);
 

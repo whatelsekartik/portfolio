@@ -27,7 +27,7 @@ function content(win: WindowInstance) {
     case "terminal":
       return <TerminalApp windowId={win.id} />;
     case "finder":
-      return <FinderApp />;
+      return <FinderApp windowId={win.id} />;
     case "readme":
       return <TextFileApp text={readmeText()} />;
     case "textfile":

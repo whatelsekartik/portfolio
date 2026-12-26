@@ -37,6 +37,20 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    // Legacy Vite build of the site (superseded by the Next.js app in src/portfolio).
+    // Not imported by the live app — excluded so `next build` type-checks only the current site.
+    "vite.config.ts",
+    "tests",
+    "src/App.tsx",
+    "src/main.tsx",
+    "src/vite-env.d.ts",
+    "src/apps",
+    "src/assets",
+    "src/components",
+    "src/context",
+    "src/data",
+    "src/utils",
+    "src/types.ts"
   ]
 }
