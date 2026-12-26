@@ -13,21 +13,27 @@ interface WorkspaceSnapshot { windows: WindowInstance[]; activeWindowId: string 
 const WindowManagerContext = createContext<WindowManagerValue | null>(null);
 const DEFAULT_W=460, DEFAULT_H=340, MENU_BAR=24, SMALL_SCREEN=640;
 const CLOSE_ANIMATION_MS=200;
-const WORKSPACE_KEY="mac-portfolio-workspace-v1", WORKSPACE_VERSION=2, MAX_RESTORED_WINDOWS=14;
+const WORKSPACE_KEY="mac-portfolio-workspace-v1", WORKSPACE_VERSION=3, MAX_RESTORED_WINDOWS=14;
 const VALID_APP_IDS:AppId[]=["about","terminal","finder","projects","project-detail","education","achievements","experience","trash","mail","ask","resume","contributions","textfile"];
 const clamp=(n:number,lo:number,hi:number)=>Math.max(lo,Math.min(n,hi));
 function keyOf(appId:string,payload?:Record<string,unknown>){return `${appId}:${JSON.stringify(payload??{})}`;}
 function maximizedRect():Rect{return{x:8,y:MENU_BAR+8,width:Math.max(1,window.innerWidth-16),height:Math.max(1,window.innerHeight-MENU_BAR-16)};}
+function isLaptopLandscape(vw:number,vh:number){return vw>=1024&&vh>=600&&vw>vh;}
+// Version 2 saved the wider landscape layout; narrow only wide restored windows.
+function migrateWideRect(rect:Rect):Rect{
+  const vw=window.innerWidth,vh=window.innerHeight;
+  if(isLaptopLandscape(vw,vh)&&rect.width>vw*.5)return{...rect,width:Math.max(1,Math.round(rect.width/2))};
+  return rect;
+}
 function fitRect(requested:Partial<Rect>,cascadeIndex:number,expandForLaptop=false):Rect{
   const vw=window.innerWidth,vh=window.innerHeight;
   if(vw<SMALL_SCREEN)return{x:4,y:MENU_BAR+6,width:Math.max(1,vw-8),height:Math.max(1,vh-MENU_BAR-14)};
   const maxWidth=Math.max(1,vw-16),maxHeight=Math.max(1,vh-MENU_BAR-16);
   let width=requested.width??DEFAULT_W,height=requested.height??DEFAULT_H;
-  // App definitions use compact desktop sizes. On a landscape laptop, give a
-  // newly opened window more room without changing later manual resizing.
-  const laptopLandscape=expandForLaptop&&vw>=1024&&vh>=600&&vw>vh;
+  // The former landscape opening was too wide; halve its width only.
+  const laptopLandscape=expandForLaptop&&isLaptopLandscape(vw,vh);
   if(laptopLandscape){
-    width=Math.max(width,Math.round(vw*.8));
+    width=Math.round(Math.max(width,Math.round(vw*.8))/2);
     height=Math.max(height,Math.round((vh-MENU_BAR-32)*.82));
   }
   width=Math.min(width,maxWidth);height=Math.min(height,maxHeight);
@@ -50,12 +56,19 @@ function loadWorkspace():WorkspaceSnapshot{
   if(typeof window==="undefined")return{windows:[],activeWindowId:null};
   try{
     const parsed:unknown=JSON.parse(localStorage.getItem(WORKSPACE_KEY)??"null");
-    if(!isRecord(parsed)||(parsed.version!==1&&parsed.version!==WORKSPACE_VERSION)||!Array.isArray(parsed.windows))return{windows:[],activeWindowId:null};
-    // Version 1 saved compact windows; migrate that workspace once on a laptop.
+    if(!isRecord(parsed)||(parsed.version!==1&&parsed.version!==2&&parsed.version!==WORKSPACE_VERSION)||!Array.isArray(parsed.windows))return{windows:[],activeWindowId:null};
+    // Migrate compact version 1 and wide version 2 workspaces once.
     const expandRestored=parsed.version===1;
-    const windows=parsed.windows.filter(isSavedWindow).slice(-MAX_RESTORED_WINDOWS).map((win,index)=>({
-      ...win,rect:win.isMaximized?maximizedRect():fitRect(win.rect,index,expandRestored),prevRect:win.prevRect?fitRect(win.prevRect,index,expandRestored):undefined,
-    }));
+    const migrateWide=parsed.version===2;
+    const windows=parsed.windows.filter(isSavedWindow).slice(-MAX_RESTORED_WINDOWS).map((win,index)=>{
+      const rect=migrateWide?migrateWideRect(win.rect):win.rect;
+      const prevRect=win.prevRect?(migrateWide?migrateWideRect(win.prevRect):win.prevRect):undefined;
+      return{
+        ...win,
+        rect:win.isMaximized?maximizedRect():fitRect(rect,index,expandRestored),
+        prevRect:prevRect?fitRect(prevRect,index,expandRestored):undefined,
+      };
+    });
     const requested=typeof parsed.activeWindowId==="string"?parsed.activeWindowId:null;
     const active=windows.find(win=>win.id===requested&&!win.isMinimized)??[...windows].filter(win=>!win.isMinimized).sort((a,b)=>b.zIndex-a.zIndex)[0];
     return{windows,activeWindowId:active?.id??null};
