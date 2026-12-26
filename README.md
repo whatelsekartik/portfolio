@@ -53,8 +53,9 @@ picked up automatically and becomes the default desktop ("My Wallpaper" in the S
 ## Backend: Mail, guestbook, and Ask Kartik
 
 One Google Apps Script web app can handle the guestbook, Mail, and Ask Kartik.
-The Next.js app uses it when an endpoint is configured; until then, its existing
-`/api/mail` and `/api/chat` fallbacks remain available.
+The Next.js app can use a server-side Groq key directly; when no direct Groq
+reply is available, it uses the Apps Script endpoint if configured. Existing
+`/api/mail` and `/api/chat` local fallbacks remain available.
 
 1. Create a new Google Sheet.
 2. **Extensions > Apps Script.** Delete the sample code, paste in
@@ -92,14 +93,17 @@ Mail is limited to 5 requests per minute and 20 per day across visitors; adjust
 
 ### Ask Kartik (Groq)
 
-The Next.js **Ask Kartik** window and Terminal `ask`/`chat` commands use the
-Apps Script Groq handler when `APPS_SCRIPT_URL` is set. Without an
-endpoint, the Next.js API fallback can use a server-side Groq key or local
-portfolio-only answers.
+The Next.js **Ask Kartik** window and Terminal `ask`/`chat` commands first use a
+server-side `GROQ_API_KEY` (or `LLM_API_KEY`) when configured, including in
+Vercel. If that is not configured or Groq is unavailable, they use the Apps
+Script Groq handler when `APPS_SCRIPT_URL` is set, then local portfolio-only
+answers.
 
-The Groq key belongs in the Apps Script's private **Script properties**, never in
-`portfolioData.ts`, a browser environment variable, or GitHub. The script sends
-only the conversation and portfolio facts to Groq, trims history, and applies
+For Apps Script, the Groq key belongs in the script's private **Script
+properties**. For the Next.js fallback, use the server-side `GROQ_API_KEY`
+environment variable. Never put it in `portfolioData.ts`, a browser environment
+variable, or GitHub. The script sends only the conversation and portfolio facts
+to Groq, trims history, and applies
 rate limits (15 requests per minute and 300 per day across visitors by default).
 Set `LOG_CHATS = true` only if you want questions and answers saved in a **Chats**
 tab, and tell visitors about that logging.

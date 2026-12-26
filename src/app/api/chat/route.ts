@@ -25,8 +25,13 @@ export async function POST(req: Request) {
     return Response.json({ ok: false, error: "Ask me something first." }, { status: 400 });
   }
 
-  // Use the Apps Script/Groq backend when configured. The browser never calls
-  // Apps Script directly, so there is no CORS preflight to fail.
+  // Prefer a server-side Groq key when one is configured (for example, in
+  // Vercel). Apps Script remains a fallback for deployments that use it.
+  const llm = await llmReply(history);
+  if (llm) return Response.json({ ok: true, reply: llm, mode: "llm" });
+
+  // Use Apps Script/Groq when no direct Groq reply is available. The browser
+  // never calls Apps Script directly, so there is no CORS preflight to fail.
   if (appsScriptEndpoint()) {
     try {
       const data = await postAppsScript({
@@ -49,9 +54,6 @@ export async function POST(req: Request) {
     }
   }
 
-  // Local fallback until APPS_SCRIPT_URL is wired, or when using the existing
-  // server-side Groq/local configuration directly.
-  const llm = await llmReply(history);
-  if (llm) return Response.json({ ok: true, reply: llm, mode: "llm" });
+  // Local portfolio-only fallback when neither backend is available.
   return Response.json({ ok: true, reply: localReply(last.content), mode: "local" });
 }
