@@ -2,6 +2,8 @@
 
 import {
   forwardRef,
+  useEffect,
+  useRef,
   useState,
   type ComponentPropsWithoutRef,
   type ReactNode,
@@ -80,6 +82,27 @@ export const MacDock = forwardRef<HTMLDivElement, MacDockProps>(
     const openApp = useOpenApp();
     const reducedMotion = Boolean(useReducedMotion());
     const [open, setOpen] = useState(false);
+    const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const cancelClose = () => {
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    };
+    const scheduleClose = () => {
+      cancelClose();
+      closeTimer.current = setTimeout(() => {
+        closeTimer.current = null;
+        setOpen(false);
+      }, 220);
+    };
+    const handleHoverEnter = () => {
+      cancelClose();
+      setOpen(true);
+    };
+
+    useEffect(() => () => {
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+    }, []);
 
     return (
       <div
@@ -88,12 +111,17 @@ export const MacDock = forwardRef<HTMLDivElement, MacDockProps>(
         data-open={open}
         className={cn("fixed bottom-4 left-1/2 z-[1000] -translate-x-1/2 max-sm:hidden", className)}
         {...props}
-        onPointerEnter={(event) => { if (event.pointerType !== "touch") setOpen(true); }}
+        onPointerEnter={(event) => {
+          if (event.pointerType !== "touch") handleHoverEnter();
+        }}
         onPointerLeave={(event) => {
           if (event.pointerType === "touch") return;
           const next = event.relatedTarget as Node | null;
-          if (next && event.currentTarget.contains(next)) return;
-          setOpen(false);
+          if (next && event.currentTarget.contains(next)) {
+            cancelClose();
+            return;
+          }
+          scheduleClose();
         }}
         onFocus={(event) => {
           if (event.target instanceof HTMLElement && event.target.matches(":focus-visible")) setOpen(true);
@@ -112,8 +140,10 @@ export const MacDock = forwardRef<HTMLDivElement, MacDockProps>(
           {open && (
             <motion.div
               key="portfolio-dock"
-              className="absolute bottom-[calc(100%+8px)] left-1/2"
+              className="absolute bottom-full left-1/2 pb-2"
               style={{ x: "-50%" }}
+              onPointerEnter={handleHoverEnter}
+              onPointerLeave={scheduleClose}
               initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 8, scale: 0.92 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 5, scale: 0.96 }}
@@ -144,6 +174,9 @@ export const MacDock = forwardRef<HTMLDivElement, MacDockProps>(
           aria-expanded={open}
           aria-controls={open ? "portfolio-app-dock" : undefined}
           title={open ? "Close application dock" : "Open application dock"}
+          onPointerEnter={(event) => {
+            if (event.pointerType !== "touch") handleHoverEnter();
+          }}
           onClick={(event) => {
             // Keyboard activation opens; pointer clicks can toggle an open dock.
             if (event.detail === 0) setOpen(true);
