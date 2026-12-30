@@ -215,7 +215,7 @@ export default function GuestbookApp() {
       .filter((day) => Number.isInteger(day) && day > 0);
   }, [entries, today]);
 
-  const [mode, setMode] = useState("Journal");
+  const [mode, setMode] = useState("Draw");
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [preview, setPreview] = useState("");
   const [style, setStyle] = useState(3);
@@ -297,7 +297,7 @@ export default function GuestbookApp() {
             aria-label="Entry type"
             className="flex border-2 border-black bg-[#e7dfcf]"
           >
-            {["Journal", "Draw", "Handwriting"].map((label) => (
+            {["Draw", "Journal", "Handwriting"].map((label) => (
               <button
                 type="button"
                 key={label}
