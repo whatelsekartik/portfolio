@@ -1,9 +1,17 @@
 "use client";
+import Pen from "./Pen";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 
-import { DailyActivityCalendarWidget } from "../components/DailyActivityCalendarWidget";
-import { JournalWritingCard } from "../components/JournalWritingCard";
+import { encode, decode, type Stroke } from "./ink";
+import styles from "./Guestbook.module.css";
 import { useToast } from "../context/ToastContext";
 
 interface Entry {
@@ -23,9 +31,6 @@ const MAX_MESSAGE = 280;
 const COOLDOWN_MS = 30_000;
 const LAST_POST_KEY = "mac-portfolio-guestbook-last";
 
-const buttonClass = "border-2 border-black bg-[#e7dfcf] px-3 py-1 font-mono text-[12px] font-bold shadow-[2px_2px_0_#29271f] transition-colors hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#e7dfcf] disabled:hover:text-black";
-const fieldClass = "w-full border-2 border-black bg-white px-2 py-1 font-mono text-[12px] outline-none placeholder:text-black/30 focus:bg-[#fffdea]";
-
 function secondsLeft() {
   try {
     const last = Number(localStorage.getItem(LAST_POST_KEY) ?? 0);
@@ -44,27 +49,40 @@ export default function GuestbookApp() {
   const [message, setMessage] = useState("");
   const [trap, setTrap] = useState("");
   const [sending, setSending] = useState(false);
-  const [notice, setNotice] = useState<{ text: string; bad?: boolean } | null>(null);
+  const [notice, setNotice] = useState<{ text: string; bad?: boolean } | null>(
+    null,
+  );
   const alive = useRef(true);
-  const today = useMemo(() => new Date(), []);
 
   const requestEntries = useCallback(async (): Promise<Entry[]> => {
     const response = await fetch("/api/guestbook", {
       headers: { Accept: "application/json" },
       cache: "no-store",
     });
-    const data = (await response.json().catch(() => null)) as GuestbookResponse | null;
+    const data = (await response
+      .json()
+      .catch(() => null)) as GuestbookResponse | null;
     if (!response.ok || !data?.ok || !Array.isArray(data.entries)) {
       throw new Error(data?.error || "The guestbook could not be loaded.");
     }
     return data.entries;
   }, []);
 
-  const reportLoadError = useCallback((error: unknown) => {
-    const messageText = error instanceof Error ? error.message : "The guestbook could not be loaded.";
-    setLoadError(messageText);
-    showToast({ title: "Guestbook unavailable", description: messageText, tone: "error" });
-  }, [showToast]);
+  const reportLoadError = useCallback(
+    (error: unknown) => {
+      const messageText =
+        error instanceof Error
+          ? error.message
+          : "The guestbook could not be loaded.";
+      setLoadError(messageText);
+      showToast({
+        title: "Guestbook unavailable",
+        description: messageText,
+        tone: "error",
+      });
+    },
+    [showToast],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -75,18 +93,17 @@ export default function GuestbookApp() {
         setEntries(items);
         setLoadError("");
       })
-      .catch((error: unknown) => { if (!cancelled) reportLoadError(error); })
-      .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; alive.current = false; };
+      .catch((error: unknown) => {
+        if (!cancelled) reportLoadError(error);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+      alive.current = false;
+    };
   }, [requestEntries, reportLoadError]);
-
-  const activeDays = useMemo(() => {
-    const month = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
-    return entries
-      .filter((entry) => entry.date.startsWith(month))
-      .map((entry) => Number(entry.date.slice(8, 10)))
-      .filter((day) => Number.isInteger(day) && day > 0);
-  }, [entries, today]);
 
   function refresh() {
     setLoading(true);
@@ -97,129 +114,386 @@ export default function GuestbookApp() {
         setEntries(items);
         setLoadError("");
       })
-      .catch((error: unknown) => { if (alive.current) reportLoadError(error); })
-      .finally(() => { if (alive.current) setLoading(false); });
+      .catch((error: unknown) => {
+        if (alive.current) reportLoadError(error);
+      })
+      .finally(() => {
+        if (alive.current) setLoading(false);
+      });
   }
 
-  async function handleSubmit(event: FormEvent) {
+  async function handleSubmit(
+    event: FormEvent,
+    cleanName: string,
+    cleanMessage: string,
+  ) {
     event.preventDefault();
-    const cleanName = name.trim();
-    const cleanMessage = message.trim();
-    if (!cleanName || !cleanMessage || sending) return;
+    if (!cleanName || !cleanMessage || sending || loading) return;
 
     const wait = secondsLeft();
     if (wait > 0) {
-      setNotice({ text: `Please wait ${wait}s before signing again.`, bad: true });
+      setNotice({
+        text: `Please wait ${wait}s before signing again.`,
+        bad: true,
+      });
       return;
     }
 
-    const entry: Entry = { name: cleanName, message: cleanMessage, date: new Date().toISOString().slice(0, 10) };
+    const entry: Entry = {
+      name: cleanName,
+      message: cleanMessage,
+      date: new Date().toISOString().slice(0, 10),
+    };
     setSending(true);
     setNotice(null);
     try {
       const response = await fetch("/api/guestbook", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ name: cleanName, message: cleanMessage, website: trap }),
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          name: cleanName,
+          message: cleanMessage,
+          website: trap,
+        }),
       });
-      const data = (await response.json().catch(() => null)) as GuestbookResponse | null;
-      if (!response.ok || !data?.ok) throw new Error(data?.error || "The entry could not be saved.");
+      const data = (await response
+        .json()
+        .catch(() => null)) as GuestbookResponse | null;
+      if (!response.ok || !data?.ok)
+        throw new Error(data?.error || "The entry could not be saved.");
 
       setEntries((current) => [entry, ...current]);
+      setStrokes([]);
+      setPreview("");
       setName("");
       setMessage("");
       setTrap("");
       setNotice({ text: "Thanks for signing!" });
-      showToast({ title: "Thanks for signing", description: "Your message was added to the guestbook.", tone: "success" });
-      try { localStorage.setItem(LAST_POST_KEY, String(Date.now())); } catch { /* storage is optional */ }
+      showToast({
+        title: "Thanks for signing",
+        description: "Your entry was added to the guestbook.",
+        tone: "success",
+      });
+      try {
+        localStorage.setItem(LAST_POST_KEY, String(Date.now()));
+      } catch {
+        /* storage is optional */
+      }
     } catch (error) {
-      const messageText = error instanceof Error ? error.message : "The entry could not be saved.";
+      const messageText =
+        error instanceof Error
+          ? error.message
+          : "The entry could not be saved.";
       setNotice({ text: messageText, bad: true });
-      showToast({ title: "Could not save entry", description: messageText, tone: "error" });
+      showToast({
+        title: "Could not save entry",
+        description: messageText,
+        tone: "error",
+      });
     } finally {
       setSending(false);
     }
   }
 
-  const journalDate = today.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
-
+  const [mode, setMode] = useState("sign it myself");
+  const [strokes, setStrokes] = useState<Stroke[]>([]);
+  const [preview, setPreview] = useState("");
+  const [style, setStyle] = useState(3);
+  const pointer = useRef<number | null>(null);
+  const drawing = mode === "sign it myself",
+    typing = mode === "write it for me";
+  const ink = useMemo(() => encode(strokes), [strokes]);
+  const busy = loading || sending;
+  function point(e: React.PointerEvent<SVGSVGElement>): [number, number] {
+    const r = e.currentTarget.getBoundingClientRect();
+    return [
+      Math.max(0, Math.min(511, ((e.clientX - r.left) * 511) / r.width)),
+      Math.max(0, Math.min(126, ((e.clientY - r.top) * 126) / r.height)),
+    ];
+  }
+  function generate() {
+    if (!name.trim()) return;
+    setPreview(name.trim());
+    setStyle((s) => (s + 1) % 4);
+    setNotice(null);
+  }
   return (
-    <div className="flex min-h-full flex-col gap-3 bg-[#fffaf0] p-3 font-mono text-[12px] text-[#29271f]">
-      <header className="flex items-center justify-between gap-3 border-b-2 border-black pb-2">
-        <div>
-          <p className="font-chicago text-[18px] font-bold leading-none">Guestbook</p>
-          <p className="mt-1 text-[9px] text-black/55">Leave a note in the portable Entries sheet.</p>
-        </div>
-        <button type="button" onClick={refresh} disabled={loading} className="border border-black bg-[#f0e6d3] px-2 py-1 text-[10px] hover:bg-black hover:text-white disabled:opacity-40">Refresh</button>
-      </header>
-
-      <div className="grid gap-3 sm:grid-cols-[176px_minmax(0,1fr)]">
-        <DailyActivityCalendarWidget activeDays={activeDays} highlightDay={today.getDate()} />
-        <form onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-2">
-          <label className="flex flex-col gap-1 text-[10px] font-bold text-black/65">
-            Your name
-            <input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              maxLength={MAX_NAME}
-              required
-              disabled={sending}
-              aria-label="Your name"
-              placeholder="Your name"
-              className={fieldClass}
-            />
-          </label>
-          <JournalWritingCard
-            title="Guestbook journal"
-            date={journalDate}
-            value={message}
-            onChange={setMessage}
-            maxLength={MAX_MESSAGE}
-            required
+    <section className={styles.book}>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Caveat&family=Homemade+Apple&family=Jim+Nightshade&family=Kalam:wght@300&family=Patrick+Hand&family=Special+Elite&display=swap"
+      />
+      <h1>guestbook</h1>
+      <nav>
+        {["sign it myself", "write it for me", "leave a note"].map((label) => (
+          <button
+            key={label}
             disabled={sending}
-            placeholder="Write freely. No edits, no judgment…"
-            className="w-full"
-          />
-          <input
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden="true"
-            value={trap}
-            onChange={(event) => setTrap(event.target.value)}
-            className="absolute left-[-9999px] h-0 w-0 opacity-0"
-            name="website"
-          />
-          <div className="flex flex-wrap items-center gap-2">
-            <button type="submit" disabled={sending || !name.trim() || !message.trim()} className={buttonClass}>
-              {sending ? "Signing…" : "Sign guestbook"}
-            </button>
-            <span className="text-[9px] text-black/50">{message.length}/{MAX_MESSAGE}</span>
-          </div>
-          {notice && <p role={notice.bad ? "alert" : "status"} aria-live={notice.bad ? "assertive" : "polite"} className={notice.bad ? "text-[10px] text-[#a00]" : "text-[10px] text-[#66704a]"}>{notice.text}</p>}
-        </form>
-      </div>
-
-      {loading && <p role="status" className="border border-dashed border-black/35 bg-[#f0e6d3] p-3 text-[10px] text-black/60">Loading messages…</p>}
-      {loadError && !loading && (
-        <div role="alert" className="border-2 border-[#a00] bg-[#fff4e8] p-3 text-[10px] text-[#a00]">
-          <p>{loadError}</p>
-          <button type="button" onClick={refresh} className="mt-2 underline">Try again</button>
-        </div>
-      )}
-      {!loading && !loadError && entries.length === 0 && <p className="text-[10px] text-black/55">No messages yet. Be the first to sign!</p>}
-
-      <ul className="flex flex-col gap-2" aria-label="Guestbook entries">
-        {entries.map((entry, index) => (
-          <li key={`${entry.date}-${index}`} className="border-2 border-black/25 bg-[#f8f0e1] p-2">
-            <div className="flex items-baseline justify-between gap-2">
-              <p className="font-chicago text-[13px] font-bold break-words">{entry.name}</p>
-              <time className="shrink-0 text-[9px] text-black/50" dateTime={entry.date}>{entry.date}</time>
-            </div>
-            <p className="mt-1 whitespace-pre-wrap break-words font-serif text-[12px] leading-relaxed">{entry.message}</p>
-          </li>
+            aria-pressed={mode === label}
+            onClick={() => {
+              setMode(label);
+              setNotice(null);
+            }}
+          >
+            {label}
+          </button>
         ))}
-      </ul>
-      <p className="mt-auto text-[9px] leading-relaxed text-black/45">Entries are stored in the portfolio Entries sheet. Hidden rows are not shown.</p>
+      </nav>
+      <form
+        onSubmit={(e) => {
+          if (typing && !preview) {
+            e.preventDefault();
+            generate();
+            return;
+          }
+          void handleSubmit(
+            e,
+            drawing ? "Sketch" : typing ? preview : name.trim(),
+            drawing ? ink : typing ? "hand1:" + style : message.trim(),
+          );
+        }}
+      >
+        <input
+          hidden
+          name="website"
+          value={trap}
+          onChange={(e) => setTrap(e.target.value)}
+        />
+        {drawing ? (
+          <svg
+            className={styles.pad}
+            aria-label="Draw your signature or a doodle"
+            viewBox="0 0 511 126"
+            preserveAspectRatio="none"
+            onPointerDown={(e) => {
+              if (
+                sending ||
+                e.button !== 0 ||
+                pointer.current !== null ||
+                strokes.length >= 80
+              )
+                return;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              pointer.current = e.pointerId;
+              const p = point(e);
+              setStrokes((old) => [...old, [p]]);
+              setNotice(null);
+            }}
+            onPointerMove={(e) => {
+              if (pointer.current !== e.pointerId) return;
+              const p = point(e);
+              setStrokes((old) => {
+                const line = old.at(-1);
+                if (!line || line.length >= 1000) return old;
+                const [x, y] = line[line.length - 1];
+                if (Math.hypot(p[0] - x, p[1] - y) < 1.8) return old;
+                return [...old.slice(0, -1), [...line, p]];
+              });
+            }}
+            onLostPointerCapture={(e) => {
+              if (pointer.current === e.pointerId) pointer.current = null;
+            }}
+          >
+            {!ink && (
+              <text x="255" y="69" textAnchor="middle" fill="#997e70">
+                sign or doodle here
+              </text>
+            )}
+            <Paths lines={decode(ink)} />
+          </svg>
+        ) : (
+          <div className={styles.row}>
+            <input
+              aria-label={typing ? "Text to write" : "Name"}
+              disabled={sending}
+              required
+              maxLength={MAX_NAME}
+              placeholder={typing ? "your name or a little hello" : "your name"}
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                setPreview("");
+              }}
+            />
+            {typing && (
+              <button
+                type="button"
+                className={styles.primary}
+                disabled={sending || !name.trim()}
+                onClick={generate}
+              >
+                write it
+              </button>
+            )}
+          </div>
+        )}
+        {typing && preview && (
+          <div className={styles.preview}>
+            <Writing key={style} value={preview} variant={style} />
+          </div>
+        )}
+        {!typing && !drawing && (
+          <textarea
+            disabled={sending}
+            aria-label="Message"
+            placeholder="leave a message"
+            required
+            maxLength={MAX_MESSAGE}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+          />
+        )}
+        {(!typing || preview) && (
+          <>
+            <p>
+              {typing
+                ? "like it? sign the guestbook, or have it written again"
+                : drawing
+                  ? strokes.length >= 80
+                    ? "stroke limit reached · undo or sign"
+                    : "public doodles only · skip your legal signature"
+                  : "your note will be public"}
+            </p>
+            <div className={styles.row}>
+              <button
+                className={styles.primary}
+                disabled={
+                  busy ||
+                  (drawing
+                    ? !ink
+                    : !name.trim() || (!typing && !message.trim()))
+                }
+              >
+                {sending ? "saving…" : "sign the guestbook"}
+              </button>
+              {typing && (
+                <button type="button" disabled={sending} onClick={generate}>
+                  write it again
+                </button>
+              )}
+              {drawing && (
+                <>
+                  <button
+                    type="button"
+                    disabled={sending || !ink}
+                    onClick={() => setStrokes((s) => s.slice(0, -1))}
+                  >
+                    undo
+                  </button>
+                  <button
+                    type="button"
+                    disabled={sending || !ink}
+                    onClick={() => setStrokes([])}
+                  >
+                    clear
+                  </button>
+                </>
+              )}
+            </div>
+          </>
+        )}
+      </form>
+      {notice && <p role="status">{notice.text}</p>}
+      <header>
+        <span>
+          {loading
+            ? "reading entries…"
+            : loadError ||
+              (entries.length
+                ? entries.length +
+                  (entries.length === 1 ? " person has" : " people have") +
+                  " signed the guestbook"
+                : "be the first to sign")}
+        </span>
+        <button disabled={busy} onClick={refresh}>
+          refresh
+        </button>
+      </header>
+      {entries.map(({ name, message, date }, i) => {
+        const lines = name === "Sketch" ? decode(message) : [];
+        const hand = /^hand1:[0-3]$/.test(message);
+        const day = new Date(date.slice(0, 10) + "T12:00:00");
+        return (
+          <article key={i}>
+            {lines.length ? (
+              <svg
+                viewBox="0 0 511 126"
+                aria-label="Visitor drawing"
+                role="img"
+              >
+                <Paths lines={lines} />
+              </svg>
+            ) : hand ? (
+              <Writing value={name} variant={Number(message.at(-1))} />
+            ) : (
+              <div>
+                <strong>{name}</strong>
+                <p>{message}</p>
+              </div>
+            )}
+            <time>
+              {isNaN(+day)
+                ? date
+                : day.toLocaleDateString("en-GB", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })}
+            </time>
+          </article>
+        );
+      })}
+    </section>
+  );
+}
+
+function Paths({ lines }: { lines: Stroke[] }) {
+  return (
+    <g
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill="none"
+    >
+      {lines.map((line, i) => (
+        <path key={i} d={"M" + line.join(" L") + "l.01 0"} />
+      ))}
+    </g>
+  );
+}
+
+function Writing({ value, variant }: { value: string; variant: number }) {
+  if (/^[A-Za-z !.]+$/.test(value))
+    return <Pen value={value} variant={variant} />;
+  return (
+    <div
+      className={styles.writing}
+      style={{
+        fontFamily:
+          ["Kalam", "Caveat", "Patrick Hand", "Homemade Apple"][variant] +
+          ', "Segoe Print", "Bradley Hand", cursive',
+        fontSize: Math.min(21, 135 / Array.from(value).length) + "cqw",
+      }}
+    >
+      {Array.from(value).map((letter, i) => (
+        <span
+          key={i}
+          style={{
+            transform:
+              "rotate(" +
+              (((i * 17 + variant * 5) % 11) - 5) +
+              "deg) translateY(" +
+              (((i * 3 + variant) % 7) - 3) +
+              "%)",
+          }}
+        >
+          {letter}
+        </span>
+      ))}
     </div>
   );
 }

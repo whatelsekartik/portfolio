@@ -1,0 +1,203 @@
+.book {
+  container-type: inline-size;
+  min-height: 100%;
+  padding: clamp(14px, 5%, 34px);
+  background: #faf5f0;
+  color: #46342b;
+  font:
+    15px/1.45 "Special Elite",
+    Georgia,
+    serif;
+  overflow-wrap: anywhere;
+}
+.book h1 {
+  font:
+    normal 52px/1.2 "Jim Nightshade",
+    Georgia,
+    serif;
+  margin: 0 0 18px;
+  transform: rotate(-2deg);
+  transform-origin: left;
+}
+.book button,
+.book input,
+.book textarea {
+  font: inherit;
+  border: 1px solid #bf8381;
+  border-radius: 3px;
+  padding: 9px 15px;
+  color: #a45355;
+  cursor: pointer;
+  background: transparent;
+}
+.book button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.book button:enabled:hover {
+  background: #f5e3df;
+  color: #70383a;
+}
+.book .primary {
+  color: white;
+  background: #b86769;
+  border-color: #b86769;
+}
+.book .primary:enabled:hover {
+  background: #9c4f51;
+  color: white;
+}
+.book nav,
+.book header,
+.book article,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.row {
+  flex-wrap: wrap;
+}
+.book nav {
+  gap: 4cqw;
+  border-bottom: 1px solid #eadbd0;
+  margin-bottom: 16px;
+}
+.book nav button,
+.book header button {
+  padding: 7px 0;
+  border: none;
+  border-radius: 0;
+  color: #856e60;
+}
+.book nav button[aria-pressed="true"] {
+  box-shadow: 0 2px #bc7373;
+  color: #372c24;
+}
+.book input,
+.book textarea {
+  flex: 1;
+  min-width: 0;
+  background: #fffaf6;
+  color: inherit;
+  cursor: text;
+  border-color: #d7bda9;
+  user-select: text;
+}
+.book textarea {
+  width: 100%;
+  margin-top: 10px;
+}
+.pad {
+  display: block;
+  width: 100%;
+  aspect-ratio: 511/126;
+  touch-action: none;
+  cursor: crosshair;
+  background: #fffaf6;
+  outline: 1px dashed #d7bda9;
+}
+.book form p,
+.book header {
+  margin: 10px 0;
+  color: #816652;
+  font-size: 14px;
+}
+.book header {
+  justify-content: space-between;
+  margin-top: 22px;
+}
+.preview {
+  border-top: 1px dashed #dfcec0;
+  margin-top: 16px;
+  padding-top: 10px;
+  container-type: inline-size;
+}
+.writing {
+  font-weight: 300;
+  line-height: 1.36;
+  white-space: pre-wrap;
+  animation: reveal 0.85s linear;
+}
+.writing span {
+  display: inline-block;
+}
+@keyframes reveal {
+  from {
+    clip-path: inset(-30% 100% -30% -5%);
+  }
+  to {
+    clip-path: inset(-30% -10% -30% -5%);
+  }
+}
+.book article {
+  justify-content: space-between;
+  border-bottom: 1px solid #ebdace;
+  padding: 10px 0;
+  container-type: inline-size;
+  color: #362f28;
+}
+.book article svg,
+.book article .writing {
+  width: 68%;
+  max-width: 315px;
+}
+.book article .writing {
+  font-size: min(12cqw, 54px) !important;
+  animation: none;
+}
+.book article time {
+  color: #876e60;
+  font-size: 12px;
+  white-space: nowrap;
+  align-self: flex-end;
+}
+@container (max-width:410px) {
+  .book nav,
+  .book form {
+    font-size: 13px;
+  }
+  .book form button {
+    padding: 8px;
+  }
+  .row {
+    gap: 6px;
+  }
+  .book article time {
+    font-size: 10px;
+  }
+  .book nav {
+    gap: 3cqw;
+  }
+  .book input {
+    font-size: 16px;
+  }
+  .pad {
+    aspect-ratio: 3/1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .writing {
+    animation: none;
+  }
+}
+.preview .pen {
+  display: block;
+  width: 100%;
+  height: clamp(88px, 23cqw, 144px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .preview .pen path {
+    stroke-dasharray: 1;
+    animation: draw 0.24s ease-out both;
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+.book article .pen { height: clamp(54px, 15cqw, 86px); }
