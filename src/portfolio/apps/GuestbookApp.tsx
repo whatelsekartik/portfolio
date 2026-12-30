@@ -245,23 +245,13 @@ export default function GuestbookApp() {
 
   return (
     <div className="@container flex min-h-full flex-col gap-3 bg-[#fffaf0] p-3 font-mono text-[12px] text-[#29271f]">
-      <header className="flex items-center justify-between gap-3 border-b-2 border-black pb-2">
-        <div>
-          <p className="font-chicago text-[18px] font-bold leading-none">
-            Guestbook
-          </p>
-          <p className="mt-1 text-[9px] text-black/55">
-            Leave a note, draw a doodle or sign your name.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={refresh}
-          disabled={busy}
-          className="border border-black bg-[#f0e6d3] px-2 py-1 text-[10px] hover:bg-black hover:text-white disabled:opacity-40"
-        >
-          Refresh
-        </button>
+      <header className="border-b-2 border-black pb-2">
+        <p className="font-chicago text-[18px] font-bold leading-none">
+          Guestbook
+        </p>
+        <p className="mt-1 text-[9px] text-black/55">
+          Leave a note, draw a doodle or sign your name.
+        </p>
       </header>
 
       <div className="grid gap-3 items-start @min-[490px]:grid-cols-[176px_minmax(0,1fr)]">
@@ -334,6 +324,7 @@ export default function GuestbookApp() {
           )}
           {mode === "Journal" ? (
             <JournalWritingCard
+              ruled={false}
               title="Guestbook journal"
               date={journalDate}
               value={message}
@@ -354,68 +345,65 @@ export default function GuestbookApp() {
                   {journalDate}
                 </p>
               </div>
-              <div className={styles.paper}>
-                {drawing ? (
-                  <svg
-                    className={styles.pad}
-                    aria-label="Draw your signature or a doodle"
-                    viewBox="0 0 511 126"
-                    preserveAspectRatio="none"
-                    onPointerDown={(e) => {
-                      if (
-                        sending ||
-                        e.button !== 0 ||
-                        pointer.current !== null ||
-                        strokes.length >= 80
-                      )
-                        return;
-                      e.currentTarget.setPointerCapture(e.pointerId);
-                      pointer.current = e.pointerId;
-                      const p = point(e);
-                      setStrokes((old) => [...old, [p]]);
-                      setNotice(null);
-                    }}
-                    onPointerMove={(e) => {
-                      if (pointer.current !== e.pointerId) return;
-                      const p = point(e);
-                      setStrokes((old) => {
-                        const line = old.at(-1);
-                        if (!line || line.length >= 1000) return old;
-                        const [x, y] = line[line.length - 1];
-                        if (Math.hypot(p[0] - x, p[1] - y) < 1.8) return old;
-                        return [...old.slice(0, -1), [...line, p]];
-                      });
-                    }}
-                    onLostPointerCapture={(e) => {
-                      if (pointer.current === e.pointerId)
-                        pointer.current = null;
-                    }}
-                  >
-                    {!ink && (
-                      <text
-                        x="255"
-                        y="69"
-                        textAnchor="middle"
-                        fontSize="19"
-                        fill="#636059"
-                      >
-                        Draw here
-                      </text>
-                    )}
-                    <Paths lines={decode(ink)} />
-                  </svg>
-                ) : (
-                  <div className={styles.preview}>
-                    {preview ? (
-                      <Writing key={style} value={preview} variant={style} />
-                    ) : (
-                      <span className="text-[11px] text-black/55">
-                        Your handwriting will appear here.
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
+              {drawing ? (
+                <svg
+                  className={styles.pad}
+                  aria-label="Draw your signature or a doodle"
+                  viewBox="0 0 511 126"
+                  preserveAspectRatio="none"
+                  onPointerDown={(e) => {
+                    if (
+                      sending ||
+                      e.button !== 0 ||
+                      pointer.current !== null ||
+                      strokes.length >= 80
+                    )
+                      return;
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    pointer.current = e.pointerId;
+                    const p = point(e);
+                    setStrokes((old) => [...old, [p]]);
+                    setNotice(null);
+                  }}
+                  onPointerMove={(e) => {
+                    if (pointer.current !== e.pointerId) return;
+                    const p = point(e);
+                    setStrokes((old) => {
+                      const line = old.at(-1);
+                      if (!line || line.length >= 1000) return old;
+                      const [x, y] = line[line.length - 1];
+                      if (Math.hypot(p[0] - x, p[1] - y) < 1.8) return old;
+                      return [...old.slice(0, -1), [...line, p]];
+                    });
+                  }}
+                  onLostPointerCapture={(e) => {
+                    if (pointer.current === e.pointerId) pointer.current = null;
+                  }}
+                >
+                  {!ink && (
+                    <text
+                      x="255"
+                      y="69"
+                      textAnchor="middle"
+                      fontSize="19"
+                      fill="#636059"
+                    >
+                      Draw here
+                    </text>
+                  )}
+                  <Paths lines={decode(ink)} />
+                </svg>
+              ) : (
+                <div className={styles.preview}>
+                  {preview ? (
+                    <Writing key={style} value={preview} variant={style} />
+                  ) : (
+                    <span className="text-[11px] text-black/55">
+                      Your handwriting will appear here.
+                    </span>
+                  )}
+                </div>
+              )}
               <div className="flex flex-wrap items-center gap-2 border-t-2 border-black bg-[#e7dfcf] px-2 py-1.5 text-[10px]">
                 {drawing ? (
                   <>

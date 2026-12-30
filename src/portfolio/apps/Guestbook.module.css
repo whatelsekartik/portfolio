@@ -1,13 +1,3 @@
-.paper {
-  background:
-    linear-gradient(
-      to right,
-      transparent 12px,
-      #d98c8ccc 12px 13px,
-      transparent 13px
-    ),
-    repeating-linear-gradient(transparent 0 27px, #e7dfcf 27px 28px);
-}
 .pad,
 .preview {
   display: grid;
