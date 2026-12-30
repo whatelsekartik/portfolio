@@ -20,7 +20,7 @@ function pack(lines: Stroke[]) {
   );
 }
 
-export function encode(lines: Stroke[]) {
+export function encode(lines: Stroke[], limit = 280) {
   if (!lines.length) return "";
   const reduced = lines.map((line) => line.slice());
   while (reduced.reduce((sum, line) => sum + line.length, 0) > 520) {
@@ -31,7 +31,7 @@ export function encode(lines: Stroke[]) {
   }
   let result = pack(reduced);
   // Remove the least significant bends first, preserving stroke endpoints.
-  while (result.length > 280) {
+  while (result.length > limit) {
     let best = Infinity,
       target: Stroke | undefined,
       index = 0;
@@ -72,4 +72,36 @@ export function decode(message: string): Stroke[] {
         return [n % 512, 2 * Math.floor(n / 512)] as [number, number];
       }),
     );
+}
+
+// Carry the ink index in place of each pen-lift delimiter, keeping even
+// 80 separate two-point strokes inside the existing 280-character field.
+export type Line = { c: number; p: Stroke };
+export function packDrawing(lines: Line[]) {
+  if (!lines.length || lines.length > 80) return "";
+  const compact = encode(
+    lines.map((l) => l.p.map(([x, y]) => [x, (y * 126) / 185])),
+    279, // Reserve one character for the first stroke colour.
+  );
+  if (!compact) return "";
+  return (
+    "ink2:" +
+    compact
+      .slice(5)
+      .split(".")
+      .map((s, i) => lines[i].c + s)
+      .join("")
+  );
+}
+export function readDrawing(value: string): Line[] {
+  const modern = /^ink2:(?:[0-3][\u3400-\ub3ff]+)+$/.test(value);
+  const colors = modern ? value.slice(5).match(/[0-3]/g) : null;
+  const raw = modern ? "ink1:" + value.slice(6).replace(/[0-3]/g, ".") : value;
+  return decode(raw).map((line, i) => ({
+    c: Number(colors?.[i] ?? 0),
+    p: line.map(
+      ([x, y]) =>
+        [modern ? x : (x * 500) / 511, (y * 185) / 126] as [number, number],
+    ),
+  }));
 }
