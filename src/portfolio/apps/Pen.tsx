@@ -91,7 +91,7 @@ export default function Pen({
       aria-label={value}
       className={styles.pen}
       viewBox={`0 -4 ${x + 8} 64`}
-      preserveAspectRatio="xMinYMid meet"
+      preserveAspectRatio="xMidYMid meet"
       fill="none"
       stroke="currentColor"
       strokeLinecap="round"
