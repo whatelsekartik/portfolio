@@ -4,6 +4,7 @@ import { ai } from "../data/portfolioData";
 import { useOpenApp } from "./appDefs";
 import { askAssistant, type ChatMessage } from "../utils/assistant";
 import { TextLoader } from "../components/TextLoader";
+import { ParticleAgent, type ParticleAgentState } from "../components/ui/particle-agent";
 
 const mono = 'Monaco, "Lucida Console", ui-monospace, "Courier New", monospace';
 const STARTERS = ["What have you built?", "What are you good at?", "How do I reach you?"];
@@ -14,8 +15,18 @@ export default function AskApp() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [inputFocused, setInputFocused] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // The figure reflects the same interaction as the chat: listening while the
+  // question box is focused and thinking while a reply is being requested.
+  const agentState: ParticleAgentState = busy
+    ? "thinking"
+    : inputFocused
+      ? "listening"
+      : "idle";
+  const agentLabel = busy ? "Thinking…" : inputFocused ? "Listening…" : "Ready to ask";
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
@@ -46,8 +57,22 @@ export default function AskApp() {
   }
 
   return (
-    <div className="flex min-h-full flex-col text-[13px]" style={{ fontFamily: mono }}>
-      <div className="flex-1 overflow-auto bg-white p-3 leading-[1.55] select-text" aria-live="polite">
+    <div className="flex h-full min-h-0 flex-col text-[13px]" style={{ fontFamily: mono }}>
+      <div className="relative h-32 shrink-0 overflow-hidden border-b-2 border-black bg-black">
+        <ParticleAgent state={agentState} className="absolute inset-0" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
+          <div>
+            <p className="font-chicago text-[12px] font-bold tracking-[0.08em] text-white">DIGITAL KARTIK</p>
+            <p className="mt-0.5 text-[9px] uppercase tracking-[0.12em] text-white/50">AI counterpart · portfolio only</p>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-black/40 px-2 py-1 text-[9px] uppercase tracking-[0.08em] text-white/70 backdrop-blur-sm">
+            <span className={`h-1.5 w-1.5 rounded-full ${busy ? "bg-[#e7ad5a]" : "bg-white/70"}`} aria-hidden="true" />
+            {agentLabel}
+          </span>
+        </div>
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-auto bg-white p-3 leading-[1.55] select-text" aria-live="polite" aria-label="Conversation with Kartik">
         {log.length === 0 && (
           <div className="text-black/70">
             <p>
@@ -84,11 +109,13 @@ export default function AskApp() {
         <div ref={endRef} />
       </div>
 
-      <form onSubmit={onSubmit} className="flex gap-2 border-t-2 border-black bg-[#d9d9d9] p-2">
+      <form onSubmit={onSubmit} className="flex shrink-0 gap-2 border-t-2 border-black bg-[#d9d9d9] p-2">
         <input
           ref={inputRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
+          onFocus={() => setInputFocused(true)}
+          onBlur={() => setInputFocused(false)}
           maxLength={500}
           placeholder="Ask something…"
           aria-label="Your question"
@@ -102,7 +129,7 @@ export default function AskApp() {
           Send
         </button>
       </form>
-      <div className="flex items-center justify-between border-t-2 border-black bg-[#d9d9d9] px-2 py-0.5 text-[11px] text-black/60">
+      <div className="flex shrink-0 items-center justify-between border-t-2 border-black bg-[#d9d9d9] px-2 py-0.5 text-[11px] text-black/60">
         <span>Bot, not the real me. It can be wrong.</span>
         <button type="button" className="underline" onClick={() => openApp("mail")}>
           Write to me instead
