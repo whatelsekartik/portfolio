@@ -1,6 +1,4 @@
 "use client";
-import { DailyActivityCalendarWidget } from "../components/DailyActivityCalendarWidget";
-import { JournalWritingCard } from "../components/JournalWritingCard";
 import Pen from "./Pen";
 
 import {
@@ -32,11 +30,6 @@ const MAX_NAME = 40;
 const MAX_MESSAGE = 280;
 const COOLDOWN_MS = 30_000;
 const LAST_POST_KEY = "mac-portfolio-guestbook-last";
-
-const buttonClass =
-  "border-2 border-black bg-[#e7dfcf] px-3 py-1 font-mono text-[12px] font-bold shadow-[2px_2px_0_#29271f] transition-colors hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#e7dfcf] disabled:hover:text-black";
-const fieldClass =
-  "w-full border-2 border-black bg-white px-2 py-1 font-mono text-[12px] outline-none placeholder:text-black/30 focus:bg-[#fffdea]";
 
 function secondsLeft() {
   try {
@@ -205,16 +198,6 @@ export default function GuestbookApp() {
     }
   }
 
-  const today = useMemo(() => new Date(), []);
-
-  const activeDays = useMemo(() => {
-    const month = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
-    return entries
-      .filter((entry) => entry.date.startsWith(month))
-      .map((entry) => Number(entry.date.slice(8, 10)))
-      .filter((day) => Number.isInteger(day) && day > 0);
-  }, [entries, today]);
-
   const [mode, setMode] = useState("Draw");
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [preview, setPreview] = useState("");
@@ -237,299 +220,244 @@ export default function GuestbookApp() {
     setStyle((s) => (s + 1) % 4);
     setNotice(null);
   }
-  const journalDate = today.toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-  });
-
   return (
-    <div className="@container flex min-h-full flex-col gap-3 bg-[#fffaf0] p-3 font-mono text-[12px] text-[#29271f]">
-      <header className="border-b-2 border-black pb-2">
-        <p className="font-chicago text-[18px] font-bold leading-none">
-          Guestbook
-        </p>
-        <p className="mt-1 text-[9px] text-black/55">
-          Leave a note, draw a doodle or sign your name.
-        </p>
-      </header>
-
-      <div className="grid gap-3 items-start @min-[490px]:grid-cols-[176px_minmax(0,1fr)]">
-        <DailyActivityCalendarWidget
-          className="@max-[490px]:order-last @max-[490px]:justify-self-center"
-          activeDays={activeDays}
-          highlightDay={today.getDate()}
+    <div className={styles.book}>
+      <form
+        onSubmit={(e) => {
+          if (typing && !preview) {
+            e.preventDefault();
+            generate();
+            return;
+          }
+          void handleSubmit(
+            e,
+            drawing ? "Sketch" : typing ? preview : name.trim(),
+            drawing ? ink : typing ? "hand1:" + style : message.trim(),
+          );
+        }}
+      >
+        <input
+          hidden
+          name="website"
+          value={trap}
+          onChange={(e) => setTrap(e.target.value)}
         />
-        <form
-          className="flex min-w-0 flex-col gap-2"
-          onSubmit={(e) => {
-            if (typing && !preview) {
-              e.preventDefault();
-              generate();
-              return;
-            }
-            void handleSubmit(
-              e,
-              drawing ? "Sketch" : typing ? preview : name.trim(),
-              drawing ? ink : typing ? "hand1:" + style : message.trim(),
-            );
-          }}
-        >
-          <input
-            hidden
-            name="website"
-            value={trap}
-            onChange={(e) => setTrap(e.target.value)}
-          />
 
-          <div
-            role="group"
-            aria-label="Entry type"
-            className="flex border-2 border-black bg-[#e7dfcf]"
-          >
-            {["Draw", "Journal", "Handwriting"].map((label) => (
+        <div role="group" aria-label="Entry type" className={styles.tabs}>
+          {["Draw", "Journal", "Handwriting"].map((label, i) => (
+            <button
+              type="button"
+              key={label}
+              disabled={sending}
+              aria-pressed={mode === label}
+              onClick={() => {
+                setMode(label);
+                setNotice(null);
+              }}
+            >
+              <svg
+                aria-hidden="true"
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              >
+                <path
+                  d={
+                    [
+                      "M2 14l1-4 9-9 3 3-9 9-4 1ZM10 3l3 3",
+                      "M3 1.5h10v13H3zM6 5h5M6 8h5M6 11h3",
+                      "M1 12Q8 -4 8 3Q8 7 3 11Q3 16 10 8Q8 14 15 10",
+                    ][i]
+                  }
+                />
+              </svg>
+              {label}
+            </button>
+          ))}
+        </div>
+        {!drawing && (
+          <input
+            className={styles.field}
+            aria-label={typing ? "Text to write" : "Your name"}
+            placeholder={typing ? "Type a name or a few words" : "Your name"}
+            required
+            disabled={sending}
+            maxLength={MAX_NAME}
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              setPreview("");
+            }}
+          />
+        )}
+        {drawing ? (
+          <div className={styles.canvas}>
+            <svg
+              className={styles.pad}
+              aria-label="Draw your signature or a doodle"
+              viewBox="0 0 511 126"
+              preserveAspectRatio="none"
+              onPointerDown={(e) => {
+                if (
+                  sending ||
+                  e.button !== 0 ||
+                  pointer.current !== null ||
+                  strokes.length >= 80
+                )
+                  return;
+                e.currentTarget.setPointerCapture(e.pointerId);
+                pointer.current = e.pointerId;
+                const p = point(e);
+                setStrokes((old) => [...old, [p]]);
+                setNotice(null);
+              }}
+              onPointerMove={(e) => {
+                if (pointer.current !== e.pointerId) return;
+                const p = point(e);
+                setStrokes((old) => {
+                  const line = old.at(-1);
+                  if (!line || line.length >= 1000) return old;
+                  const [x, y] = line[line.length - 1];
+                  if (Math.hypot(p[0] - x, p[1] - y) < 1.8) return old;
+                  return [...old.slice(0, -1), [...line, p]];
+                });
+              }}
+              onLostPointerCapture={(e) => {
+                if (pointer.current === e.pointerId) pointer.current = null;
+              }}
+            >
+              <Paths lines={decode(ink)} />
+            </svg>
+            {!ink && (
+              <div className={styles.hint}>
+                <svg
+                  aria-hidden="true"
+                  width="64"
+                  height="30"
+                  viewBox="0 0 64 30"
+                >
+                  <path
+                    d="M2 24C13 22 32 0 24 3S4 34 22 22S33 9 32 16S27 27 38 19S37 25 48 20Q54 18 62 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                Draw here
+              </div>
+            )}
+          </div>
+        ) : typing ? (
+          preview && (
+            <div className={styles.preview}>
+              <Writing key={style} value={preview} variant={style} />
+            </div>
+          )
+        ) : (
+          <textarea
+            className={styles.field}
+            aria-label="Journal entry"
+            placeholder="Leave a note…"
+            value={message}
+            disabled={sending}
+            maxLength={MAX_MESSAGE}
+            required
+            onChange={(e) => setMessage(e.target.value)}
+          />
+        )}
+        <div className={styles.actions}>
+          {drawing && ink && (
+            <>
               <button
                 type="button"
-                key={label}
                 disabled={sending}
-                aria-pressed={mode === label}
-                className="flex-1 border-r border-black px-1 py-1 font-mono text-[11px] font-bold last:border-0 hover:bg-[#f0e6d3] aria-pressed:bg-black aria-pressed:text-white"
-                onClick={() => {
-                  setMode(label);
-                  setNotice(null);
-                }}
+                onClick={() => setStrokes((s) => s.slice(0, -1))}
               >
-                {label}
+                Undo
               </button>
-            ))}
-          </div>
-          {!drawing && (
-            <label className="flex flex-col gap-1 text-[10px] font-bold text-black/65">
-              {typing ? "Text to write" : "Your name"}
-              <input
-                className={fieldClass}
+              <button
+                type="button"
                 disabled={sending}
-                required
-                maxLength={MAX_NAME}
-                placeholder={
-                  typing ? "Your name or a little hello" : "Your name"
-                }
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  setPreview("");
-                }}
-              />
-            </label>
+                onClick={() => setStrokes([])}
+              >
+                Clear
+              </button>
+            </>
           )}
-          {mode === "Journal" ? (
-            <JournalWritingCard
-              ruled={false}
-              title="Guestbook journal"
-              date={journalDate}
-              value={message}
-              onChange={setMessage}
-              maxLength={MAX_MESSAGE}
-              required
-              disabled={sending}
-              placeholder="Write freely. No edits, no judgment…"
-              className="w-full"
-            />
+          {drawing && !ink && <span>Public doodles only</span>}
+          {drawing && strokes.length === 80 && (
+            <span>Stroke limit reached</span>
+          )}
+          {mode === "Journal" && (
+            <span>
+              {message.length} / {MAX_MESSAGE}
+            </span>
+          )}
+          {typing && preview && (
+            <button type="button" disabled={sending} onClick={generate}>
+              Write again
+            </button>
+          )}
+          {typing && !preview ? (
+            <button
+              className={styles.primary}
+              type="submit"
+              disabled={!name.trim()}
+            >
+              Write it
+            </button>
           ) : (
-            <div className="overflow-hidden border-2 border-black bg-white shadow-[3px_3px_0_#29271f]">
-              <div className="border-b-2 border-black bg-[#e7dfcf] px-3 py-2">
-                <p className="font-chicago text-[13px] font-bold leading-tight">
-                  {drawing ? "Sketch pad" : "Signature preview"}
-                </p>
-                <p className="mt-1 text-[9px] leading-none text-black/60">
-                  {journalDate}
-                </p>
-              </div>
-              {drawing ? (
-                <svg
-                  className={styles.pad}
-                  aria-label="Draw your signature or a doodle"
-                  viewBox="0 0 511 126"
-                  preserveAspectRatio="none"
-                  onPointerDown={(e) => {
-                    if (
-                      sending ||
-                      e.button !== 0 ||
-                      pointer.current !== null ||
-                      strokes.length >= 80
-                    )
-                      return;
-                    e.currentTarget.setPointerCapture(e.pointerId);
-                    pointer.current = e.pointerId;
-                    const p = point(e);
-                    setStrokes((old) => [...old, [p]]);
-                    setNotice(null);
-                  }}
-                  onPointerMove={(e) => {
-                    if (pointer.current !== e.pointerId) return;
-                    const p = point(e);
-                    setStrokes((old) => {
-                      const line = old.at(-1);
-                      if (!line || line.length >= 1000) return old;
-                      const [x, y] = line[line.length - 1];
-                      if (Math.hypot(p[0] - x, p[1] - y) < 1.8) return old;
-                      return [...old.slice(0, -1), [...line, p]];
-                    });
-                  }}
-                  onLostPointerCapture={(e) => {
-                    if (pointer.current === e.pointerId) pointer.current = null;
-                  }}
-                >
-                  {!ink && (
-                    <text
-                      x="255"
-                      y="69"
-                      textAnchor="middle"
-                      fontSize="19"
-                      fill="#636059"
-                    >
-                      Draw here
-                    </text>
-                  )}
-                  <Paths lines={decode(ink)} />
-                </svg>
-              ) : (
-                <div className={styles.preview}>
-                  {preview ? (
-                    <Writing key={style} value={preview} variant={style} />
-                  ) : (
-                    <span className="text-[11px] text-black/55">
-                      Your handwriting will appear here.
-                    </span>
-                  )}
-                </div>
-              )}
-              <div className="flex flex-wrap items-center gap-2 border-t-2 border-black bg-[#e7dfcf] px-2 py-1.5 text-[10px]">
-                {drawing ? (
-                  <>
-                    <button
-                      className={styles.tool}
-                      type="button"
-                      disabled={sending || !ink}
-                      onClick={() => setStrokes((s) => s.slice(0, -1))}
-                    >
-                      Undo
-                    </button>
-                    <button
-                      className={styles.tool}
-                      type="button"
-                      disabled={sending || !ink}
-                      onClick={() => setStrokes([])}
-                    >
-                      Clear
-                    </button>
-                    <span className="ml-auto">{strokes.length}/80 strokes</span>
-                  </>
-                ) : (
-                  <>
-                    <button
-                      className={styles.tool}
-                      type="button"
-                      disabled={sending || !name.trim()}
-                      onClick={generate}
-                    >
-                      {preview ? "Write again" : "Write it"}
-                    </button>
-                    {preview && (
-                      <span className="ml-auto">Style {style + 1}/4</span>
-                    )}
-                  </>
-                )}
-              </div>
-            </div>
-          )}
-          <div className="mt-1 flex flex-wrap items-center gap-2">
             <button
               type="submit"
-              className={buttonClass}
+              className={styles.primary}
               disabled={
                 busy ||
-                (drawing
-                  ? !ink
-                  : typing
-                    ? !preview
-                    : !name.trim() || !message.trim())
+                (drawing ? !ink : !name.trim() || (!typing && !message.trim()))
               }
             >
               {sending ? "Signing…" : "Sign guestbook"}
             </button>
-            {mode === "Journal" && (
-              <span className="text-[9px] text-black/50">
-                {message.length}/{MAX_MESSAGE}
-              </span>
-            )}
-          </div>
-          {drawing && (
-            <p className="text-[10px] text-black/65">
-              Public drawing. Avoid using your legal signature.
-            </p>
           )}
-          {notice && (
-            <p
-              role={notice.bad ? "alert" : "status"}
-              aria-live={notice.bad ? "assertive" : "polite"}
-              className={
-                notice.bad
-                  ? "text-[10px] text-[#a00]"
-                  : "text-[10px] text-[#66704a]"
-              }
-            >
-              {notice.text}
-            </p>
-          )}
-        </form>
-      </div>
-
-      {loading && (
-        <p
-          role="status"
-          className="border border-dashed border-black/35 bg-[#f0e6d3] p-3 text-[10px] text-black/60"
-        >
-          Loading messages…
-        </p>
-      )}
-      {loadError && !loading && (
-        <div
-          role="alert"
-          className="border-2 border-[#a00] bg-[#fff4e8] p-3 text-[10px] text-[#a00]"
-        >
-          <p>{loadError}</p>
-          <button type="button" onClick={refresh} className="mt-2 underline">
+        </div>
+        {notice && (
+          <p
+            role={notice.bad ? "alert" : "status"}
+            aria-live={notice.bad ? "assertive" : "polite"}
+            className={
+              notice.bad
+                ? "text-[10px] text-[#a00]"
+                : "text-[10px] text-[#66704a]"
+            }
+          >
+            {notice.text}
+          </p>
+        )}
+      </form>
+      {loading ? (
+        <p role="status">Loading entries…</p>
+      ) : loadError ? (
+        <p role="alert">
+          {loadError}{" "}
+          <button type="button" className="underline" onClick={refresh}>
             Try again
           </button>
-        </div>
-      )}
-      {!loading && !loadError && entries.length === 0 && (
-        <p className="text-[10px] text-black/55">
-          No messages yet. Be the first to sign!
         </p>
-      )}
-
-      <ul className="flex flex-col gap-2" aria-label="Guestbook entries">
+      ) : !entries.length ? (
+        <p>Be the first to sign.</p>
+      ) : null}
+      {entries.length > 0 && <h2>Recent entries</h2>}
+      <ul aria-label="Guestbook entries">
         {entries.map((entry, index) => {
           const lines = entry.name === "Sketch" ? decode(entry.message) : [];
           const hand = /^hand1:[0-3]$/.test(entry.message);
           return (
-            <li
-              key={entry.date + "-" + index}
-              className="border-2 border-black/25 bg-[#f8f0e1] p-2"
-            >
-              <div className="flex items-baseline justify-between gap-2">
-                <p className="font-chicago text-[13px] font-bold break-words">
-                  {hand ? "Signature" : entry.name}
-                </p>
-                <time
-                  className="shrink-0 text-[9px] text-black/50"
-                  dateTime={entry.date}
-                >
-                  {entry.date}
-                </time>
-              </div>
+            <li key={entry.date + "-" + index}>
+              <time dateTime={entry.date}>{entry.date}</time>
               {lines.length ? (
                 <svg
                   className="w-full max-w-[300px] aspect-[5/2]"
@@ -548,18 +476,15 @@ export default function GuestbookApp() {
                   />
                 </div>
               ) : (
-                <p className="mt-1 whitespace-pre-wrap break-words font-serif text-[12px] leading-relaxed">
-                  {entry.message}
-                </p>
+                <div className={styles.note}>
+                  <strong className="font-chicago">{entry.name}</strong>
+                  <p>{entry.message}</p>
+                </div>
               )}
             </li>
           );
         })}
       </ul>
-      <p className="mt-auto text-[9px] leading-relaxed text-black/45">
-        Entries are stored in the portfolio Entries sheet. Hidden rows are not
-        shown.
-      </p>
     </div>
   );
 }
