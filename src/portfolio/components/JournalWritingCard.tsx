@@ -21,6 +21,7 @@ export type JournalWritingCardProps = Readonly<
     maxLength?: number;
     required?: boolean;
     disabled?: boolean;
+    ruled?: boolean;
     onChange?: (text: string) => void;
   } & Omit<ComponentPropsWithoutRef<"div">, "onChange">
 >;
@@ -38,6 +39,7 @@ export const JournalWritingCard = forwardRef<HTMLDivElement, JournalWritingCardP
       maxLength,
       required,
       disabled,
+      ruled = true,
       onChange,
       ...props
     },
@@ -88,10 +90,10 @@ export const JournalWritingCard = forwardRef<HTMLDivElement, JournalWritingCardP
 
         <div
           className="relative min-h-50 border-b-2 border-black bg-white"
-          style={{
+          style={ruled ? {
             backgroundImage: "repeating-linear-gradient(transparent, transparent 27px, #e7dfcf 27px, #e7dfcf 28px)",
             backgroundPosition: "0 12px",
-          }}
+          } : undefined}
         >
           <textarea
             value={text}
@@ -105,7 +107,7 @@ export const JournalWritingCard = forwardRef<HTMLDivElement, JournalWritingCardP
             readOnly={value !== undefined && !onChange}
             className="relative z-10 h-50 w-full resize-none bg-transparent px-4 py-3 pl-5 font-serif text-[13px] leading-7 text-black/80 outline-none placeholder:text-black/30 focus:bg-[#fffdea] disabled:cursor-not-allowed disabled:opacity-50"
           />
-          <div aria-hidden="true" className="absolute top-0 bottom-0 left-3 w-px bg-[#d98c8c]/80" />
+          {ruled && <div aria-hidden="true" className="absolute top-0 bottom-0 left-3 w-px bg-[#d98c8c]/80" />}
         </div>
 
         <div className="flex h-9 items-center justify-between bg-[#e7dfcf] px-3">
